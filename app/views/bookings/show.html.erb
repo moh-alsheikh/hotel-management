@@ -1,0 +1,149 @@
+<% content_for :title, "Booking ##{@booking.id}" %>
+
+<% status_colors = {
+  "pending"     => "bg-yellow-100 text-yellow-800",
+  "confirmed"   => "bg-blue-100 text-blue-800",
+  "checked_in"  => "bg-green-100 text-green-800",
+  "checked_out" => "bg-gray-100 text-gray-800",
+  "cancelled"   => "bg-red-100 text-red-800"
+} %>
+
+<div class="px-4 sm:px-6 lg:px-8 py-8 max-w-4xl mx-auto">
+  <%# Header %>
+  <div class="sm:flex sm:items-start sm:justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Booking #<%= @booking.id %></h1>
+      <p class="mt-1 text-sm text-gray-600">
+        <%= @booking.guest.full_name %> &mdash; <%= @booking.room.display_name %>
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 mt-4 sm:mt-0">
+      <span class="inline-flex rounded-full px-3 py-1 text-sm font-medium <%= status_colors.fetch(@booking.status, 'bg-gray-100 text-gray-700') %>">
+        <%= @booking.status.humanize %>
+      </span>
+
+      <%# Check-in action %>
+      <% if policy(@booking).check_in? && @booking.status_confirmed? %>
+        <%= button_to "Check In", check_in_booking_path(@booking), method: :patch,
+              class: "rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-500 cursor-pointer" %>
+      <% end %>
+
+      <%# Check-out action %>
+      <% if policy(@booking).check_out? && @booking.status_checked_in? %>
+        <%= button_to "Check Out", check_out_booking_path(@booking), method: :patch,
+              class: "rounded-md bg-yellow-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-yellow-500 cursor-pointer" %>
+      <% end %>
+
+      <%# Cancel action %>
+      <% if policy(@booking).cancel? && !@booking.status_cancelled? && !@booking.status_checked_out? %>
+        <%= button_to "Cancel Booking", cancel_booking_path(@booking), method: :patch,
+              form: { data: { turbo_confirm: "Are you sure you want to cancel this booking?" } },
+              class: "rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer" %>
+      <% end %>
+
+      <%# Edit action %>
+      <% if policy(@booking).update? && @booking.status_pending? || @booking.status_confirmed? %>
+        <%= link_to "Edit", edit_booking_path(@booking),
+              class: "rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+      <% end %>
+
+      <%# Delete action (admin only) %>
+      <% if policy(@booking).destroy? %>
+        <%= link_to "Delete", booking_path(@booking),
+              data: { turbo_method: :delete, turbo_confirm: "Permanently delete this booking? This cannot be undone." },
+              class: "rounded-md bg-red-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-600" %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Booking summary %>
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
+    <h2 class="text-base font-semibold text-gray-900 mb-4">Booking Details</h2>
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Check-in</dt>
+        <dd class="mt-1 text-sm text-gray-900 font-semibold"><%= @booking.check_in.strftime("%B %d, %Y") %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Check-out</dt>
+        <dd class="mt-1 text-sm text-gray-900 font-semibold"><%= @booking.check_out.strftime("%B %d, %Y") %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Nights</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @booking.nights %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Guests</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @booking.guests_count %></dd>
+      </div>
+      <% if @booking.total_price.present? %>
+        <div>
+          <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Price</dt>
+          <dd class="mt-1 text-sm text-gray-900 font-semibold">$<%= number_with_precision(@booking.total_price, precision: 2) %></dd>
+        </div>
+      <% end %>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Status</dt>
+        <dd class="mt-1">
+          <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium <%= status_colors.fetch(@booking.status, 'bg-gray-100 text-gray-700') %>">
+            <%= @booking.status.humanize %>
+          </span>
+        </dd>
+      </div>
+      <% if @booking.special_requests.present? %>
+        <div class="col-span-2 sm:col-span-3">
+          <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Special Requests</dt>
+          <dd class="mt-1 text-sm text-gray-900 whitespace-pre-wrap"><%= @booking.special_requests %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+
+  <%# Guest info %>
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-semibold text-gray-900">Guest</h2>
+      <%= link_to "View Profile", guest_path(@booking.guest), class: "text-sm text-indigo-600 hover:text-indigo-800 font-medium" %>
+    </div>
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 text-sm">
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Name</dt>
+        <dd class="mt-1 text-gray-900"><%= @booking.guest.full_name %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Email</dt>
+        <dd class="mt-1 text-gray-900"><%= @booking.guest.email %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Phone</dt>
+        <dd class="mt-1 text-gray-900"><%= @booking.guest.phone.presence || "&mdash;".html_safe %></dd>
+      </div>
+    </dl>
+  </div>
+
+  <%# Room info %>
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-semibold text-gray-900">Room</h2>
+      <%= link_to "View Room", room_path(@booking.room), class: "text-sm text-indigo-600 hover:text-indigo-800 font-medium" %>
+    </div>
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 text-sm">
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Number</dt>
+        <dd class="mt-1 text-gray-900 font-semibold"><%= @booking.room.number %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Type</dt>
+        <dd class="mt-1 text-gray-900"><%= @booking.room.room_type.humanize %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Floor</dt>
+        <dd class="mt-1 text-gray-900"><%= @booking.room.floor %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Price / Night</dt>
+        <dd class="mt-1 text-gray-900">$<%= number_with_precision(@booking.room.price_per_night, precision: 2) %></dd>
+      </div>
+    </dl>
+  </div>
+</div>

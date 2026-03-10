@@ -1,0 +1,38 @@
+<%# Flash message partial — auto-dismisses via Stimulus flash_controller %>
+
+<% flash_messages = {
+     notice:  { css: "bg-green-50 border-green-400 text-green-800",  icon_css: "text-green-400",  svg_path: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
+     success: { css: "bg-green-50 border-green-400 text-green-800",  icon_css: "text-green-400",  svg_path: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
+     alert:   { css: "bg-red-50 border-red-400 text-red-800",        icon_css: "text-red-400",    svg_path: "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" },
+     error:   { css: "bg-red-50 border-red-400 text-red-800",        icon_css: "text-red-400",    svg_path: "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" }
+   }
+%>
+
+<% flash_messages.each do |key, styles| %>
+  <% next if flash[key].blank? %>
+  <div
+    data-controller="flash"
+    class="flex items-start gap-3 border-l-4 rounded-md px-4 py-3 mb-3 shadow-sm <%= styles[:css] %>"
+    role="alert"
+  >
+    <%# Icon %>
+    <svg class="w-5 h-5 mt-0.5 shrink-0 <%= styles[:icon_css] %>" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="<%= styles[:svg_path] %>" />
+    </svg>
+
+    <%# Message %>
+    <p class="flex-1 text-sm font-medium"><%= flash[key] %></p>
+
+    <%# Dismiss button %>
+    <button
+      type="button"
+      data-action="flash#dismiss"
+      class="shrink-0 ml-auto rounded-md p-1 opacity-60 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-offset-1 transition-opacity"
+      aria-label="Dismiss"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+<% end %>

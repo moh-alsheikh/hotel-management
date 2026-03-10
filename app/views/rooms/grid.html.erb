@@ -1,0 +1,113 @@
+<% content_for :title, "Room Status Board" %>
+
+<div class="px-4 sm:px-6 lg:px-8 py-6" data-controller="room-grid">
+
+  <!-- Page header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Room Status Board</h1>
+      <p class="text-sm text-slate-500 mt-1">Real-time view of all rooms across every floor</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <%= link_to "List View", rooms_path, class: "text-sm text-slate-600 hover:text-slate-800 underline underline-offset-2" %>
+      <% if policy(Room.new(hotel: current_hotel)).create? %>
+        <%= link_to "Add Room", new_room_path, class: "inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-md hover:bg-slate-800" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <%
+    available_count   = (@rooms_by_status['available']   || []).count
+    occupied_count    = (@rooms_by_status['occupied']    || []).count
+    cleaning_count    = (@rooms_by_status['cleaning']    || []).count
+    maintenance_count = (@rooms_by_status['maintenance'] || []).count
+    total_count       = @rooms.count
+  %>
+
+  <div class="flex flex-wrap gap-2 mb-6">
+    <button type="button"
+            data-action="click->room-grid#filter"
+            data-room-grid-target="filterBtn"
+            data-status="all"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-slate-700 text-white transition-colors duration-150">
+      All Rooms
+      <span class="bg-white text-slate-700 text-xs font-bold px-1.5 py-0.5 rounded-full"><%= total_count %></span>
+    </button>
+
+    <button type="button"
+            data-action="click->room-grid#filter"
+            data-room-grid-target="filterBtn"
+            data-status="available"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors duration-150">
+      Available
+      <span class="bg-green-100 text-green-800 text-xs font-bold px-1.5 py-0.5 rounded-full"><%= available_count %></span>
+    </button>
+
+    <button type="button"
+            data-action="click->room-grid#filter"
+            data-room-grid-target="filterBtn"
+            data-status="occupied"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors duration-150">
+      Occupied
+      <span class="bg-red-100 text-red-800 text-xs font-bold px-1.5 py-0.5 rounded-full"><%= occupied_count %></span>
+    </button>
+
+    <button type="button"
+            data-action="click->room-grid#filter"
+            data-room-grid-target="filterBtn"
+            data-status="cleaning"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors duration-150">
+      Cleaning
+      <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-1.5 py-0.5 rounded-full"><%= cleaning_count %></span>
+    </button>
+
+    <button type="button"
+            data-action="click->room-grid#filter"
+            data-room-grid-target="filterBtn"
+            data-status="maintenance"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors duration-150">
+      Maintenance
+      <span class="bg-gray-100 text-gray-600 text-xs font-bold px-1.5 py-0.5 rounded-full"><%= maintenance_count %></span>
+    </button>
+  </div>
+
+  <!-- Turbo Frame for slide-out room detail panel -->
+  <%= turbo_frame_tag "room_detail" %>
+
+  <!-- Room grid grouped by floor -->
+  <% if @rooms_by_floor.any? %>
+    <% @rooms_by_floor.keys.sort.each do |floor| %>
+      <%= render "rooms/floor_section", floor: floor, rooms: @rooms_by_floor[floor] %>
+    <% end %>
+  <% else %>
+    <div class="text-center py-20 text-slate-400">
+      <p class="text-lg font-medium">No rooms found</p>
+      <p class="text-sm mt-1">Add rooms to see them here.</p>
+    </div>
+  <% end %>
+
+  <!-- Legend -->
+  <div class="mt-8 pt-6 border-t border-slate-200">
+    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Legend</p>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex items-center gap-2">
+        <span class="w-4 h-4 rounded border-2 bg-green-50 border-green-300 inline-block"></span>
+        <span class="text-sm text-slate-600">Available</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-4 h-4 rounded border-2 bg-red-50 border-red-300 inline-block"></span>
+        <span class="text-sm text-slate-600">Occupied</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-4 h-4 rounded border-2 bg-yellow-50 border-yellow-300 inline-block"></span>
+        <span class="text-sm text-slate-600">Cleaning</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-4 h-4 rounded border-2 bg-gray-100 border-gray-300 inline-block"></span>
+        <span class="text-sm text-slate-600">Maintenance</span>
+      </div>
+    </div>
+  </div>
+
+</div>

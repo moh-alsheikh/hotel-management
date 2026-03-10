@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "room_#{@room.id}" do %>
+  <%= render "rooms/room_grid_card", room: @room %>
+<% end %>

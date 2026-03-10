@@ -1,0 +1,72 @@
+<% content_for :title, "Guests" %>
+
+<div class="px-4 sm:px-6 lg:px-8 py-8">
+  <div class="sm:flex sm:items-center sm:justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Guests</h1>
+      <p class="mt-1 text-sm text-gray-600"><%= @guests.count %> guest record<%= @guests.count == 1 ? "" : "s" %></p>
+    </div>
+    <% if policy(Guest.new).create? %>
+      <%= link_to "Register Guest", new_guest_path,
+            class: "mt-4 sm:mt-0 inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" %>
+    <% end %>
+  </div>
+
+  <%# Search bar %>
+  <%= form_with url: guests_path, method: :get, class: "mb-6" do |f| %>
+    <div class="flex gap-3 max-w-md">
+      <%= f.search_field :q,
+            value: params[:q],
+            placeholder: "Search by name or email...",
+            class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      <%= f.submit "Search", class: "rounded-md bg-white border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer" %>
+      <% if params[:q].present? %>
+        <%= link_to "Clear", guests_path, class: "rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="overflow-hidden rounded-lg border border-gray-200 shadow-sm">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bookings</th>
+          <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100 bg-white">
+        <% @guests.each do |guest| %>
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-medium text-gray-900">
+              <%= link_to guest.full_name, guest_path(guest), class: "text-indigo-600 hover:text-indigo-800" %>
+            </td>
+            <td class="px-4 py-3 text-sm text-gray-600"><%= guest.email %></td>
+            <td class="px-4 py-3 text-sm text-gray-600"><%= guest.phone.presence || "&mdash;".html_safe %></td>
+            <td class="px-4 py-3 text-sm text-gray-600"><%= guest.bookings.count %></td>
+            <td class="px-4 py-3 text-right text-sm space-x-3 whitespace-nowrap">
+              <%= link_to "View", guest_path(guest), class: "text-indigo-600 hover:text-indigo-800 font-medium" %>
+              <% if policy(guest).update? %>
+                <%= link_to "Edit", edit_guest_path(guest), class: "text-gray-600 hover:text-gray-900 font-medium" %>
+              <% end %>
+              <% if policy(guest).destroy? %>
+                <%= link_to "Delete", guest_path(guest),
+                      data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete #{guest.full_name}? This cannot be undone." },
+                      class: "text-red-600 hover:text-red-800 font-medium" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+        <% if @guests.empty? %>
+          <tr>
+            <td colspan="5" class="px-4 py-8 text-center text-sm text-gray-500">
+              <%= params[:q].present? ? "No guests matched \"#{params[:q]}\"." : "No guests registered yet." %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

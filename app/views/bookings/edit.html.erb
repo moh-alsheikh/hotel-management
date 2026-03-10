@@ -1,0 +1,16 @@
+<% content_for :title, "Edit Booking" %>
+
+<div class="px-4 sm:px-6 lg:px-8 py-8 max-w-2xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Edit Booking</h1>
+    <p class="mt-1 text-sm text-gray-600">
+      <%= @booking.guest.full_name %> &mdash; <%= @booking.room.display_name %>
+    </p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+    <% @rooms = [@booking.room] %>
+    <% @guests = [@booking.guest] %>
+    <%= render "form", booking: @booking %>
+  </div>
+</div>

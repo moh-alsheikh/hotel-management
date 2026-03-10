@@ -1,0 +1,11 @@
+<div class="mb-8">
+  <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">
+    Floor <%= floor %>
+    <span class="ml-2 text-xs font-normal normal-case text-slate-400">(<%= rooms.count %> rooms)</span>
+  </h3>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+    <% rooms.each do |room| %>
+      <%= render "rooms/room_grid_card", room: room %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<% content_for :title, "New Booking" %>
+
+<div class="px-4 sm:px-6 lg:px-8 py-8 max-w-2xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">New Booking</h1>
+    <p class="mt-1 text-sm text-gray-600">
+      <%= @hotel&.name %> &mdash;
+      <%= @rooms.count %> room<%= @rooms.count == 1 ? "" : "s" %> available
+      from <%= @booking.check_in.strftime("%b %d") %> to <%= @booking.check_out.strftime("%b %d, %Y") %>
+    </p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+    <%= render "form", booking: @booking %>
+  </div>
+</div>

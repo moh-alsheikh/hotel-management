@@ -1,0 +1,12 @@
+<% content_for :title, "Edit Room #{@room.number}" %>
+
+<div class="px-4 sm:px-6 lg:px-8 py-8 max-w-2xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Edit Room <%= @room.number %></h1>
+    <p class="mt-1 text-sm text-gray-600"><%= @hotel&.name %> &mdash; Floor <%= @room.floor %></p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+    <%= render "form", room: @room %>
+  </div>
+</div>
