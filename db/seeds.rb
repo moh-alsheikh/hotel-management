@@ -139,6 +139,19 @@ housekeeping = User.find_or_create_by!(email: 'housekeeping@hotel.com') do |u|
 end
 puts "   Housekeeping: #{housekeeping.email}"
 
+# Guest user account — allows a guest to log in and check room availability.
+# This is a User (login account) separate from a Guest profile (CRM record).
+# Confirmation emails are sent to the Guest profile's email, not this login email.
+guest_user = User.find_or_create_by!(email: 'guest@hotel.com') do |u|
+  u.first_name = 'James'
+  u.last_name  = 'Morrison'
+  u.password   = 'Password123!'
+  u.role       = 'guest'
+  u.hotel      = hotel
+  u.active     = true
+end
+puts "   Guest user:   #{guest_user.email}"
+
 # -----------------------------------------------------------------------------
 # 4. Guests
 # -----------------------------------------------------------------------------

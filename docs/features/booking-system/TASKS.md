@@ -33,6 +33,29 @@ All 28 tasks completed. 358 RSpec examples, 0 failures.
 
 ---
 
+## Post-Sprint: Guest Self-Service & Security Hardening — 2026-03-11
+
+### TASK-029 — Guest availability access [x]
+- Opened `AvailabilityPolicy#index?` to `guest` role with documented security guarantees
+- Hotel isolation enforced via `current_hotel` → `current_user.hotel`
+- Only available rooms exposed (AvailabilityQuery never returns occupied/blocked rooms)
+- "Book this room" button hidden for guests via `policy(Booking.new).create?`; replaced with "Contact reception to book this room"
+
+### TASK-030 — Confirmation email delivery in development [x]
+- Added `letter_opener` gem (development only)
+- Configured `action_mailer.delivery_method = :letter_opener` in `development.rb`
+- Emails now open automatically in the browser on booking create/cancel
+
+### TASK-031 — Guest user security hardening [x]
+- **GuestsController#index**: Added explicit `authorize Guest` call — guest role raises 403 (the after_action `verify_authorized` skips index actions as a framework convention, but the explicit call is the actual enforcement)
+- **GuestPolicy::Scope**: Returns `scope.none` for guest role — double defence: even if authorization somehow passed, no guest records are returned
+- **After sign-in redirect**: `after_sign_in_path_for` routes guests to `/availability`, staff to `/`
+- **`handle_not_authorized`**: Guest fallback changed from `root_path` (dashboard, staff-only → redirect loop) to `availability_path`
+- **Navigation sidebar**: Guests see "Check Availability" only; "Dashboard", "Bookings", "Guests" are staff-only and remain hidden
+- **Seed**: Added `guest@hotel.com` / `Password123!` user account (role: guest, hotel: Grand Palace Hotel)
+
+---
+
 ## Status Legend
 
 | Symbol | Meaning        |

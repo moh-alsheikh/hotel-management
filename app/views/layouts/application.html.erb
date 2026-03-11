@@ -89,13 +89,18 @@
             <%# Section: Main %>
             <p class="px-3 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Main</p>
 
-            <%# Dashboard — all roles %>
-            <%= nav_link "Dashboard", root_path %>
+            <% if current_user.guest? %>
+              <%# Guests land on availability — they have no access to the dashboard %>
+              <%= nav_link "Check Availability", availability_path %>
+            <% else %>
+              <%= nav_link "Dashboard", root_path %>
+            <% end %>
 
             <% if current_user.admin? || current_user.receptionist? %>
               <%# Section: Front Desk %>
               <p class="px-3 mt-5 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Front Desk</p>
 
+              <%= nav_link "Availability", availability_path %>
               <%= nav_link "Bookings", bookings_path %>
               <%= nav_link "Guests", guests_path %>
             <% end %>

@@ -25,7 +25,10 @@ class GuestPolicy < ApplicationPolicy
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      # Guests are global records (not hotel-scoped) — all authorised staff see all guests.
+      # Guest-role users must never see the guest directory — return nothing.
+      # Admin/receptionist see all guest records (guests are hotel-global, not scoped).
+      return scope.none if user.guest?
+
       scope.all
     end
   end
