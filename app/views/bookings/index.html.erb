@@ -1,12 +1,12 @@
 <% content_for :title, "Bookings" %>
 
-<% statuses = %w[pending confirmed checked_in checked_out cancelled] %>
 <% status_colors = {
   "pending"     => "bg-yellow-100 text-yellow-800",
   "confirmed"   => "bg-blue-100 text-blue-800",
   "checked_in"  => "bg-green-100 text-green-800",
   "checked_out" => "bg-gray-100 text-gray-800",
-  "cancelled"   => "bg-red-100 text-red-800"
+  "cancelled"   => "bg-red-100 text-red-800",
+  "no_show"     => "bg-orange-100 text-orange-800"
 } %>
 
 <div class="px-4 sm:px-6 lg:px-8 py-8">
@@ -21,71 +21,114 @@
     <% end %>
   </div>
 
-  <%# Status filter tabs %>
-  <div class="mb-6 flex flex-wrap gap-2">
-    <%= link_to "All", bookings_path,
-          class: "rounded-full px-4 py-1.5 text-sm font-medium #{params[:status].blank? ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
-    <% statuses.each do |s| %>
-      <%= link_to s.humanize, bookings_path(status: s),
-            class: "rounded-full px-4 py-1.5 text-sm font-medium #{params[:status] == s ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+  <%# Filter bar %>
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 mb-6">
+    <%= form_with url: bookings_path, method: :get,
+          data: { turbo_frame: "bookings_list" },
+          class: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5" do |f| %>
+      <div>
+        <%= label_tag :status, "Status", class: "block text-xs font-medium text-gray-600 mb-1" %>
+        <%= select_tag :status,
+              options_for_select(
+                [["All statuses", ""]] + %w[pending confirmed checked_in checked_out cancelled no_show].map { |s| [s.humanize, s] },
+                params[:status]
+              ),
+              class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+      </div>
+
+      <div>
+        <%= label_tag :room_type, "Room Type", class: "block text-xs font-medium text-gray-600 mb-1" %>
+        <%= select_tag :room_type,
+              options_for_select([["All types", ""]] + Room.room_types.keys.map { |t| [t.humanize, t] }, params[:room_type]),
+              class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+      </div>
+
+      <div>
+        <%= label_tag :check_in_from, "Check-in from", class: "block text-xs font-medium text-gray-600 mb-1" %>
+        <%= date_field_tag :check_in_from, params[:check_in_from],
+              class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+      </div>
+
+      <div>
+        <%= label_tag :check_in_to, "Check-in to", class: "block text-xs font-medium text-gray-600 mb-1" %>
+        <%= date_field_tag :check_in_to, params[:check_in_to],
+              class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <%= submit_tag "Filter", class: "flex-1 rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>
+        <%= link_to "Clear", bookings_path, class: "flex-1 text-center rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+      </div>
     <% end %>
   </div>
 
-  <%# Bookings table %>
-  <div class="overflow-hidden rounded-lg border border-gray-200 shadow-sm">
-    <table class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Guest</th>
-          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Room</th>
-          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-in</th>
-          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-out</th>
-          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nights</th>
-          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-          <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-gray-100 bg-white">
-        <% @bookings.each do |booking| %>
-          <tr class="hover:bg-gray-50">
-            <td class="px-4 py-3 text-sm font-medium text-gray-900">
-              <%= link_to booking.guest.full_name, guest_path(booking.guest), class: "text-indigo-600 hover:text-indigo-800" %>
-            </td>
-            <td class="px-4 py-3 text-sm text-gray-600"><%= booking.room.display_name %></td>
-            <td class="px-4 py-3 text-sm text-gray-600"><%= booking.check_in.strftime("%b %d, %Y") %></td>
-            <td class="px-4 py-3 text-sm text-gray-600"><%= booking.check_out.strftime("%b %d, %Y") %></td>
-            <td class="px-4 py-3 text-sm text-gray-600"><%= booking.nights %></td>
-            <td class="px-4 py-3">
-              <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium <%= status_colors.fetch(booking.status, 'bg-gray-100 text-gray-700') %>">
-                <%= booking.status.humanize %>
-              </span>
-            </td>
-            <td class="px-4 py-3 text-right text-sm space-x-2 whitespace-nowrap">
-              <%= link_to "View", booking_path(booking), class: "text-indigo-600 hover:text-indigo-800 font-medium" %>
-              <% if policy(booking).check_in? && booking.status_confirmed? %>
-                <%= button_to "Check In", check_in_booking_path(booking), method: :patch,
-                      class: "inline rounded-md bg-green-600 px-2 py-1 text-xs font-semibold text-white hover:bg-green-500 cursor-pointer" %>
-              <% end %>
-              <% if policy(booking).check_out? && booking.status_checked_in? %>
-                <%= button_to "Check Out", check_out_booking_path(booking), method: :patch,
-                      class: "inline rounded-md bg-yellow-600 px-2 py-1 text-xs font-semibold text-white hover:bg-yellow-500 cursor-pointer" %>
-              <% end %>
-              <% if policy(booking).cancel? && !booking.status_cancelled? && !booking.status_checked_out? %>
-                <%= button_to "Cancel", cancel_booking_path(booking), method: :patch,
-                      form: { data: { turbo_confirm: "Are you sure you want to cancel this booking?" } },
-                      class: "inline rounded-md bg-red-600 px-2 py-1 text-xs font-semibold text-white hover:bg-red-500 cursor-pointer" %>
-              <% end %>
-            </td>
-          </tr>
-        <% end %>
-        <% if @bookings.empty? %>
+  <%# Bookings table inside Turbo Frame %>
+  <%= turbo_frame_tag "bookings_list" do %>
+    <div class="overflow-hidden rounded-lg border border-gray-200 shadow-sm">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
           <tr>
-            <td colspan="7" class="px-4 py-8 text-center text-sm text-gray-500">
-              No bookings found<%= params[:status].present? ? " with status \"#{params[:status].humanize}\"" : "" %>.
-            </td>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Guest</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Room</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-in</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check-out</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nights</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody class="divide-y divide-gray-100 bg-white">
+          <% @bookings.each do |booking| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-3 text-sm text-gray-500">#<%= booking.id %></td>
+              <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                <%= link_to booking.guest.full_name, guest_path(booking.guest), data: { turbo_frame: "_top" }, class: "text-indigo-600 hover:text-indigo-800" %>
+              </td>
+              <td class="px-4 py-3 text-sm text-gray-600">
+                <div><%= booking.room.number %></div>
+                <div class="text-xs text-gray-400"><%= booking.room.room_type.humanize %></div>
+              </td>
+              <td class="px-4 py-3 text-sm text-gray-600"><%= booking.check_in.strftime("%b %d, %Y") %></td>
+              <td class="px-4 py-3 text-sm text-gray-600"><%= booking.check_out.strftime("%b %d, %Y") %></td>
+              <td class="px-4 py-3 text-sm text-gray-600"><%= booking.nights %></td>
+              <td class="px-4 py-3">
+                <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium <%= status_colors.fetch(booking.status, 'bg-gray-100 text-gray-700') %>">
+                  <%= booking.status.humanize %>
+                </span>
+              </td>
+              <td class="px-4 py-3 text-sm text-gray-600">
+                <% if booking.total_price.present? %>
+                  $<%= number_with_precision(booking.total_price, precision: 0) %>
+                <% else %>
+                  &mdash;
+                <% end %>
+              </td>
+              <td class="px-4 py-3 text-right text-sm space-x-2 whitespace-nowrap">
+                <%= link_to "View", booking_path(booking), data: { turbo_frame: "_top" }, class: "text-indigo-600 hover:text-indigo-800 font-medium" %>
+                <% if policy(booking).check_in? && booking.status_confirmed? %>
+                  <%= button_to "Check In", check_in_booking_path(booking), method: :patch,
+                        form: { data: { turbo_frame: "_top" } },
+                        class: "inline rounded-md bg-green-600 px-2 py-1 text-xs font-semibold text-white hover:bg-green-500 cursor-pointer" %>
+                <% end %>
+                <% if policy(booking).check_out? && booking.status_checked_in? %>
+                  <%= button_to "Check Out", check_out_booking_path(booking), method: :patch,
+                        form: { data: { turbo_frame: "_top" } },
+                        class: "inline rounded-md bg-yellow-600 px-2 py-1 text-xs font-semibold text-white hover:bg-yellow-500 cursor-pointer" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+          <% if @bookings.empty? %>
+            <tr>
+              <td colspan="9" class="px-4 py-10 text-center text-sm text-gray-500">
+                No bookings found<%= params[:status].present? ? " with status \"#{params[:status].humanize}\"" : "" %>.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
 </div>

@@ -16,8 +16,21 @@ class Booking < ApplicationRecord
     confirmed:   'confirmed',
     checked_in:  'checked_in',
     checked_out: 'checked_out',
-    cancelled:   'cancelled'
+    cancelled:   'cancelled',
+    no_show:     'no_show'
   }, prefix: true
+
+  # ---------------------------------------------------------------------------
+  # Constants
+  # ---------------------------------------------------------------------------
+  VALID_TRANSITIONS = {
+    'pending'     => %w[confirmed cancelled],
+    'confirmed'   => %w[checked_in cancelled no_show],
+    'checked_in'  => %w[checked_out],
+    'checked_out' => [],
+    'cancelled'   => [],
+    'no_show'     => []
+  }.freeze
 
   # ---------------------------------------------------------------------------
   # Validations
@@ -35,11 +48,16 @@ class Booking < ApplicationRecord
   validate :check_out_after_check_in
   validate :room_availability, on: :create
   validate :hotel_consistency
+  validate :valid_status_transition
+  validate :cancellation_policy
+  validate :minimum_stay
+  validate :maximum_guests
 
   # ---------------------------------------------------------------------------
   # Callbacks
   # ---------------------------------------------------------------------------
   before_create :calculate_total_price
+  before_create :flag_deposit_required
 
   # ---------------------------------------------------------------------------
   # Scopes
@@ -81,7 +99,7 @@ class Booking < ApplicationRecord
     return unless room && check_in && check_out
 
     conflicting = room.bookings
-                      .where.not(status: %w[cancelled checked_out])
+                      .where.not(status: %w[cancelled checked_out no_show])
                       .where.not(id: id)
                       .where('check_in < ? AND check_out > ?', check_out, check_in)
                       .lock('FOR UPDATE SKIP LOCKED')
@@ -102,5 +120,57 @@ class Booking < ApplicationRecord
     return unless room && check_in && check_out
 
     self.total_price = room.price_per_night * nights
+  end
+
+  # Prevents illegal status transitions (e.g. checked_out -> pending).
+  # Skipped on new records since there is no previous status to transition from.
+  def valid_status_transition
+    return unless persisted? && status_changed?
+
+    previous = status_was
+    allowed  = VALID_TRANSITIONS.fetch(previous, [])
+
+    unless allowed.include?(status)
+      errors.add(:status, "cannot transition from '#{previous}' to '#{status}'")
+    end
+  end
+
+  # Requires a cancellation_reason whenever a booking is transitioned to 'cancelled'
+  # via an update. Direct creation with cancelled status (e.g. in tests/seeds) is
+  # allowed without a reason.
+  def cancellation_policy
+    return unless status == 'cancelled' && status_changed? && persisted?
+    return if cancellation_reason.present?
+
+    errors.add(:cancellation_reason, 'is required when cancelling a booking')
+  end
+
+  # Enforces the hotel's minimum stay requirement.
+  def minimum_stay
+    return unless check_in && check_out
+
+    stay_nights = (check_out - check_in).to_i
+    min         = hotel.min_stay_nights
+
+    if stay_nights < min
+      errors.add(:check_out, "must be at least #{min} night(s)")
+    end
+  end
+
+  # Ensures the number of guests does not exceed the room's capacity.
+  def maximum_guests
+    return unless room && guests_count
+
+    if guests_count.to_i > room.capacity
+      errors.add(:guests_count, "exceeds room capacity of #{room.capacity}")
+    end
+  end
+
+  # Sets the deposit_required flag when the stay is longer than 7 nights.
+  # The actual deposit_amount is calculated separately by BookingCreator.
+  def flag_deposit_required
+    return unless check_in && check_out
+
+    self.deposit_required = (check_out - check_in).to_i > 7
   end
 end

@@ -11,6 +11,7 @@ class Hotel < ApplicationRecord
   # ---------------------------------------------------------------------------
   has_many :rooms,    dependent: :destroy
   has_many :bookings, dependent: :destroy
+  has_many :guests,   through: :bookings
   has_many :users,    dependent: :nullify
 
   # ---------------------------------------------------------------------------
@@ -30,6 +31,10 @@ class Hotel < ApplicationRecord
     with: /\A[\d\s\+\-\(\)\.]{7,20}\z/,
     message: 'is not a valid phone number'
   }, allow_blank: true
+
+  validates :min_stay_nights, numericality: { only_integer: true, greater_than: 0 }
+  validates :check_in_time,   presence: true
+  validates :check_out_time,  presence: true
 
   # ---------------------------------------------------------------------------
   # Instance methods

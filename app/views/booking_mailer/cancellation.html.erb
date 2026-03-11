@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Booking Cancelled — <%= @hotel.name %></title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#f4f4f5; font-family: Arial, Helvetica, sans-serif; color:#374151;">
+
+    <!-- Wrapper -->
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f5; padding:32px 16px;">
+      <tr>
+        <td align="center">
+
+          <!-- Card -->
+          <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.1);">
+
+            <!-- Header -->
+            <tr>
+              <td style="background-color:#1f2937; padding:32px 40px; text-align:center;">
+                <p style="margin:0; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#9ca3af;">
+                  <%= @hotel.name %>
+                </p>
+                <h1 style="margin:12px 0 0; font-size:22px; font-weight:700; color:#ffffff;">
+                  Booking Cancellation
+                </h1>
+                <div style="margin-top:16px; display:inline-block;">
+                  <span style="background-color:#dc2626; color:#ffffff; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:5px 14px; border-radius:20px;">
+                    Cancelled
+                  </span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td style="padding:40px;">
+
+                <!-- Greeting -->
+                <p style="margin:0 0 24px; font-size:16px; color:#374151;">
+                  Dear <%= @guest.full_name %>,
+                </p>
+                <p style="margin:0 0 32px; font-size:15px; line-height:1.6; color:#6b7280;">
+                  We are writing to confirm that your booking at
+                  <strong style="color:#374151;"><%= @hotel.name %></strong>
+                  has been successfully cancelled. We are sorry to see you go and hope to welcome you in the future.
+                </p>
+
+                <!-- Booking Details Box -->
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f9fafb; border:1px solid #e5e7eb; border-radius:6px; margin-bottom:32px;">
+                  <tr>
+                    <td style="padding:24px 28px;">
+                      <p style="margin:0 0 16px; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#9ca3af;">
+                        Cancelled Booking Details
+                      </p>
+
+                      <!-- Booking ID -->
+                      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:12px;">
+                        <tr>
+                          <td style="font-size:13px; color:#6b7280; width:160px; padding-bottom:8px;">Booking Reference</td>
+                          <td style="font-size:13px; font-weight:700; color:#374151; padding-bottom:8px;">#<%= @booking.id %></td>
+                        </tr>
+                        <tr>
+                          <td style="font-size:13px; color:#6b7280; padding-bottom:8px;">Room</td>
+                          <td style="font-size:13px; color:#374151; padding-bottom:8px;"><%= @room.display_name %> (Room <%= @room.number %>)</td>
+                        </tr>
+                        <tr>
+                          <td style="font-size:13px; color:#6b7280; padding-bottom:8px;">Check-in</td>
+                          <td style="font-size:13px; color:#374151; padding-bottom:8px;"><%= @booking.check_in.strftime("%A, %d %B %Y") %></td>
+                        </tr>
+                        <tr>
+                          <td style="font-size:13px; color:#6b7280; padding-bottom:8px;">Check-out</td>
+                          <td style="font-size:13px; color:#374151; padding-bottom:8px;"><%= @booking.check_out.strftime("%A, %d %B %Y") %></td>
+                        </tr>
+                        <tr>
+                          <td style="font-size:13px; color:#6b7280; padding-bottom:8px;">Guests</td>
+                          <td style="font-size:13px; color:#374151; padding-bottom:8px;"><%= @booking.guests_count %></td>
+                        </tr>
+                        <tr>
+                          <td style="font-size:13px; color:#6b7280;">Original Total</td>
+                          <td style="font-size:13px; font-weight:700; color:#374151;">
+                            $<%= number_with_precision(@booking.total_price, precision: 2, delimiter: ",") %>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Cancellation Reason -->
+                <% if @booking.cancellation_reason.present? %>
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fef2f2; border:1px solid #fecaca; border-radius:6px; margin-bottom:32px;">
+                    <tr>
+                      <td style="padding:20px 24px;">
+                        <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#dc2626;">
+                          Cancellation Reason
+                        </p>
+                        <p style="margin:0; font-size:14px; line-height:1.6; color:#374151;">
+                          <%= @booking.cancellation_reason %>
+                        </p>
+                      </td>
+                    </tr>
+                  </table>
+                <% end %>
+
+                <!-- Refund Policy Note -->
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fffbeb; border:1px solid #fde68a; border-radius:6px; margin-bottom:32px;">
+                  <tr>
+                    <td style="padding:20px 24px;">
+                      <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#d97706;">
+                        Refund Information
+                      </p>
+                      <p style="margin:0; font-size:14px; line-height:1.6; color:#374151;">
+                        If applicable, refunds are processed within <strong>5-7 business days</strong> back to your original payment method. Please contact us if you have any questions about your refund.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Closing -->
+                <p style="margin:0 0 8px; font-size:15px; line-height:1.6; color:#6b7280;">
+                  We hope to have the opportunity to welcome you to
+                  <strong style="color:#374151;"><%= @hotel.name %></strong>
+                  in the future. If you have any questions, please don't hesitate to reach out.
+                </p>
+
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="background-color:#f9fafb; border-top:1px solid #e5e7eb; padding:24px 40px; text-align:center;">
+                <p style="margin:0 0 4px; font-size:13px; font-weight:700; color:#374151;">
+                  <%= @hotel.name %>
+                </p>
+                <p style="margin:0; font-size:12px; color:#9ca3af;">
+                  This is an automated message — please do not reply directly to this email.
+                </p>
+              </td>
+            </tr>
+
+          </table>
+          <!-- /Card -->
+
+        </td>
+      </tr>
+    </table>
+    <!-- /Wrapper -->
+
+  </body>
+</html>

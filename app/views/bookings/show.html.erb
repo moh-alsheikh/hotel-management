@@ -5,7 +5,8 @@
   "confirmed"   => "bg-blue-100 text-blue-800",
   "checked_in"  => "bg-green-100 text-green-800",
   "checked_out" => "bg-gray-100 text-gray-800",
-  "cancelled"   => "bg-red-100 text-red-800"
+  "cancelled"   => "bg-red-100 text-red-800",
+  "no_show"     => "bg-orange-100 text-orange-800"
 } %>
 
 <div class="px-4 sm:px-6 lg:px-8 py-8 max-w-4xl mx-auto">
@@ -34,15 +35,15 @@
               class: "rounded-md bg-yellow-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-yellow-500 cursor-pointer" %>
       <% end %>
 
-      <%# Cancel action %>
-      <% if policy(@booking).cancel? && !@booking.status_cancelled? && !@booking.status_checked_out? %>
-        <%= button_to "Cancel Booking", cancel_booking_path(@booking), method: :patch,
-              form: { data: { turbo_confirm: "Are you sure you want to cancel this booking?" } },
-              class: "rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer" %>
+      <%# No-show action (admin/receptionist, confirmed only) %>
+      <% if policy(@booking).no_show? && @booking.status_confirmed? %>
+        <%= button_to "Mark No-Show", no_show_booking_path(@booking), method: :patch,
+              form: { data: { turbo_confirm: "Mark this booking as no-show?" } },
+              class: "rounded-md bg-orange-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-orange-500 cursor-pointer" %>
       <% end %>
 
       <%# Edit action %>
-      <% if policy(@booking).update? && @booking.status_pending? || @booking.status_confirmed? %>
+      <% if policy(@booking).update? && (@booking.status_pending? || @booking.status_confirmed?) %>
         <%= link_to "Edit", edit_booking_path(@booking),
               class: "rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
       <% end %>
@@ -63,10 +64,16 @@
       <div>
         <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Check-in</dt>
         <dd class="mt-1 text-sm text-gray-900 font-semibold"><%= @booking.check_in.strftime("%B %d, %Y") %></dd>
+        <% if @booking.hotel&.check_in_time.present? %>
+          <dd class="text-xs text-gray-500">From <%= @booking.hotel.check_in_time %></dd>
+        <% end %>
       </div>
       <div>
         <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Check-out</dt>
         <dd class="mt-1 text-sm text-gray-900 font-semibold"><%= @booking.check_out.strftime("%B %d, %Y") %></dd>
+        <% if @booking.hotel&.check_out_time.present? %>
+          <dd class="text-xs text-gray-500">By <%= @booking.hotel.check_out_time %></dd>
+        <% end %>
       </div>
       <div>
         <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Nights</dt>
@@ -80,6 +87,12 @@
         <div>
           <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Price</dt>
           <dd class="mt-1 text-sm text-gray-900 font-semibold">$<%= number_with_precision(@booking.total_price, precision: 2) %></dd>
+        </div>
+      <% end %>
+      <% if @booking.deposit_required? %>
+        <div>
+          <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Deposit (50%)</dt>
+          <dd class="mt-1 text-sm text-amber-700 font-semibold">$<%= number_with_precision(@booking.deposit_amount, precision: 2) %></dd>
         </div>
       <% end %>
       <div>
@@ -96,8 +109,29 @@
           <dd class="mt-1 text-sm text-gray-900 whitespace-pre-wrap"><%= @booking.special_requests %></dd>
         </div>
       <% end %>
+      <% if @booking.cancellation_reason.present? %>
+        <div class="col-span-2 sm:col-span-3">
+          <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">Cancellation Reason</dt>
+          <dd class="mt-1 text-sm text-red-700 whitespace-pre-wrap"><%= @booking.cancellation_reason %></dd>
+        </div>
+      <% end %>
     </dl>
   </div>
+
+  <%# Inline cancel form — disclosed via HTML details element, no JS needed %>
+  <% if policy(@booking).cancel? && !@booking.status_cancelled? && !@booking.status_checked_out? && !@booking.status_no_show? %>
+    <div class="mb-6">
+      <details class="group">
+        <summary class="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-red-600 hover:text-red-800 list-none">
+          Cancel Booking
+          <svg class="w-4 h-4 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" />
+          </svg>
+        </summary>
+        <%= render "cancel_form", booking: @booking %>
+      </details>
+    </div>
+  <% end %>
 
   <%# Guest info %>
   <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">

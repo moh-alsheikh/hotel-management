@@ -2,13 +2,63 @@
 
 <div class="px-4 sm:px-6 lg:px-8 py-8 max-w-2xl mx-auto">
   <div class="mb-6">
+    <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
+      <%= link_to "Availability", availability_path, class: "hover:text-indigo-600" %>
+      <span>&rsaquo;</span>
+      <span>New Booking</span>
+    </div>
     <h1 class="text-2xl font-bold text-gray-900">New Booking</h1>
-    <p class="mt-1 text-sm text-gray-600">
-      <%= @hotel&.name %> &mdash;
-      <%= @rooms.count %> room<%= @rooms.count == 1 ? "" : "s" %> available
-      from <%= @booking.check_in.strftime("%b %d") %> to <%= @booking.check_out.strftime("%b %d, %Y") %>
-    </p>
   </div>
+
+  <%# Selected room summary card (shown when arriving from availability search) %>
+  <% if @booking.room.present? %>
+    <% nights = (@booking.check_out - @booking.check_in).to_i %>
+    <div class="rounded-lg border border-indigo-200 bg-indigo-50 p-5 mb-6">
+      <h2 class="text-sm font-semibold text-indigo-900 mb-3">Selected Room</h2>
+      <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
+        <div>
+          <p class="text-xs text-indigo-600 uppercase tracking-wide">Room</p>
+          <p class="font-semibold text-indigo-900"><%= @booking.room.number %></p>
+        </div>
+        <div>
+          <p class="text-xs text-indigo-600 uppercase tracking-wide">Type</p>
+          <p class="font-medium text-indigo-900"><%= @booking.room.room_type.humanize %></p>
+        </div>
+        <div>
+          <p class="text-xs text-indigo-600 uppercase tracking-wide">Capacity</p>
+          <p class="font-medium text-indigo-900"><%= @booking.room.capacity %> guests</p>
+        </div>
+        <div>
+          <p class="text-xs text-indigo-600 uppercase tracking-wide">Per night</p>
+          <p class="font-medium text-indigo-900">$<%= number_with_precision(@booking.room.price_per_night, precision: 2) %></p>
+        </div>
+        <div class="col-span-2 sm:col-span-4 pt-1 border-t border-indigo-200 mt-1">
+          <p class="text-xs text-indigo-600 uppercase tracking-wide">
+            Total &mdash; <%= nights %> night<%= nights == 1 ? "" : "s" %>
+          </p>
+          <p class="font-bold text-indigo-900 text-base">$<%= number_with_precision(@booking.room.price_per_night * nights, precision: 2) %></p>
+        </div>
+      </div>
+    </div>
+
+    <%# Deposit notice for long stays %>
+    <% if nights > 7 %>
+      <div class="rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 mb-6">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+          </svg>
+          <div>
+            <p class="text-sm font-semibold text-amber-800">50% deposit required</p>
+            <p class="text-sm text-amber-700 mt-0.5">
+              Stays longer than 7 nights require a deposit of
+              <strong>$<%= number_with_precision(@booking.room.price_per_night * nights * 0.5, precision: 2) %></strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
 
   <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
     <%= render "form", booking: @booking %>

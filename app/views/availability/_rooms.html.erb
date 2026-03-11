@@ -1,0 +1,51 @@
+<% nights = (check_out - check_in).to_i %>
+
+<% if rooms.any? %>
+  <div class="mb-3 text-sm text-gray-600">
+    <span class="font-medium text-gray-900"><%= rooms.count %></span>
+    room<%= rooms.count == 1 ? "" : "s" %> available
+    &mdash; <%= check_in.strftime("%b %d") %> to <%= check_out.strftime("%b %d, %Y") %>
+    (<%= nights %> night<%= nights == 1 ? "" : "s" %>)
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <% rooms.each do |room| %>
+      <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-5 flex flex-col">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <h3 class="text-base font-semibold text-gray-900">Room <%= room.number %></h3>
+            <p class="text-sm text-gray-500"><%= room.room_type.humanize %> &mdash; Floor <%= room.floor %></p>
+          </div>
+          <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+            Available
+          </span>
+        </div>
+
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm mb-4 flex-1">
+          <div>
+            <dt class="text-xs text-gray-500 uppercase tracking-wide">Capacity</dt>
+            <dd class="font-medium text-gray-900"><%= room.capacity %> guest<%= room.capacity == 1 ? "" : "s" %></dd>
+          </div>
+          <div>
+            <dt class="text-xs text-gray-500 uppercase tracking-wide">Per night</dt>
+            <dd class="font-medium text-gray-900">$<%= number_with_precision(room.price_per_night, precision: 2) %></dd>
+          </div>
+          <div class="col-span-2">
+            <dt class="text-xs text-gray-500 uppercase tracking-wide">Total (<%= nights %> nights)</dt>
+            <dd class="font-semibold text-indigo-700 text-base">$<%= number_with_precision(room.price_per_night * nights, precision: 2) %></dd>
+          </div>
+        </dl>
+
+        <%= link_to "Book this room",
+              new_booking_path(room_id: room.id, check_in: check_in, check_out: check_out),
+              data: { turbo_frame: "_top" },
+              class: "mt-auto inline-flex justify-center items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="rounded-lg border border-gray-200 bg-gray-50 p-10 text-center">
+    <p class="text-sm font-medium text-gray-600">No rooms available for the selected dates.</p>
+    <p class="mt-1 text-xs text-gray-400">Try different dates or remove the room type filter.</p>
+  </div>
+<% end %>

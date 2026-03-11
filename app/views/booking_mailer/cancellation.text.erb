@@ -1,0 +1,45 @@
+<%= @hotel.name %>
+Booking Cancellation Notice
+================================================================================
+
+Dear <%= @guest.full_name %>,
+
+We are writing to confirm that your booking at <%= @hotel.name %> has been
+successfully cancelled. We are sorry to see you go and hope to welcome you
+in the future.
+
+--------------------------------------------------------------------------------
+CANCELLED BOOKING DETAILS
+--------------------------------------------------------------------------------
+
+Booking Reference : #<%= @booking.id %>
+Room              : <%= @room.display_name %> (Room <%= @room.number %>)
+Check-in          : <%= @booking.check_in.strftime("%A, %d %B %Y") %>
+Check-out         : <%= @booking.check_out.strftime("%A, %d %B %Y") %>
+Guests            : <%= @booking.guests_count %>
+Original Total    : $<%= number_with_precision(@booking.total_price, precision: 2, delimiter: ",") %>
+
+<% if @booking.cancellation_reason.present? %>
+--------------------------------------------------------------------------------
+CANCELLATION REASON
+--------------------------------------------------------------------------------
+
+<%= @booking.cancellation_reason %>
+
+<% end %>
+--------------------------------------------------------------------------------
+REFUND INFORMATION
+--------------------------------------------------------------------------------
+
+If applicable, refunds are processed within 5-7 business days back to your
+original payment method. Please contact us if you have any questions about
+your refund.
+
+--------------------------------------------------------------------------------
+
+We hope to have the opportunity to welcome you to <%= @hotel.name %> in the
+future. If you have any questions, please do not hesitate to reach out.
+
+--
+<%= @hotel.name %>
+This is an automated message — please do not reply directly to this email.
