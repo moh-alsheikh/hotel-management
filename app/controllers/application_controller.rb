@@ -10,12 +10,11 @@ class ApplicationController < ActionController::Base
   # Require authentication for every action in the application.
   before_action :authenticate_user!
 
-  # Ensure every non-index action calls `authorize` (Pundit guard).
-  # Skip for Devise controllers which manage their own auth flow.
-  after_action :verify_authorized, except: :index, unless: :devise_controller?
-
-  # Ensure every index action calls `policy_scope` (Pundit guard).
-  after_action :verify_policy_scoped, only: :index, unless: :devise_controller?
+  # Pundit guards — avoid `only:/except:` options on inherited callbacks.
+  # Rails 7.1 raises at load time if a listed action doesn't exist on a
+  # subclass (e.g. Devise controllers). Use runtime `unless:` guards instead.
+  after_action :verify_authorized,    unless: :skip_verify_authorized?
+  after_action :verify_policy_scoped, unless: :skip_policy_scope_check?
 
   # ---------------------------------------------------------------------------
   # Error handling
@@ -28,6 +27,14 @@ class ApplicationController < ActionController::Base
   helper_method :current_hotel
 
   private
+
+  def skip_verify_authorized?
+    devise_controller? || action_name == 'index'
+  end
+
+  def skip_policy_scope_check?
+    devise_controller? || action_name != 'index'
+  end
 
   # Returns the hotel associated with the currently signed-in user.
   def current_hotel

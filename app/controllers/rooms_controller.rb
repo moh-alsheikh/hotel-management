@@ -4,8 +4,8 @@ class RoomsController < ApplicationController
   include HotelScoped
   before_action :set_room, only: [:show, :edit, :update, :destroy, :update_status]
 
-  after_action :verify_authorized,     except: [:index, :grid]
-  after_action :verify_policy_scoped,  only:   [:index, :grid]
+  after_action :verify_authorized,    unless: -> { action_name.in?(%w[index grid]) }
+  after_action :verify_policy_scoped, unless: -> { !action_name.in?(%w[index grid]) }
 
   def index
     @rooms = policy_scope(Room).where(hotel: current_hotel).includes(:bookings).order(:floor, :number)

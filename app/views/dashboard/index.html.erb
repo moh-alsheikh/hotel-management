@@ -168,7 +168,7 @@
                   <%= booking.room&.number || "—" %>
                 </td>
                 <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
-                  <%= booking.check_out_date&.strftime("%-d %b") || "—" %>
+                  <%= booking.check_out&.strftime("%-d %b") || "—" %>
                 </td>
                 <td class="px-4 py-3">
                   <%= booking_status_badge(booking.status) %>
@@ -227,7 +227,7 @@
                   <%= booking.room&.number || "—" %>
                 </td>
                 <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
-                  <%= booking.check_in_date&.strftime("%-d %b %Y") || "—" %>
+                  <%= booking.check_in&.strftime("%-d %b %Y") || "—" %>
                 </td>
                 <td class="px-4 py-3">
                   <%= booking_status_badge(booking.status) %>
