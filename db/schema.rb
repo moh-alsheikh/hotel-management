@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_11_010001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -26,6 +26,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
     t.bigint "hotel_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "cancellation_reason"
+    t.boolean "deposit_required", default: false, null: false
+    t.decimal "deposit_amount", precision: 10, scale: 2
     t.index ["check_in", "check_out"], name: "index_bookings_on_check_in_and_check_out"
     t.index ["guest_id"], name: "index_bookings_on_guest_id"
     t.index ["hotel_id", "status"], name: "index_bookings_on_hotel_id_and_status"
@@ -35,6 +38,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
     t.index ["status"], name: "index_bookings_on_status"
     t.check_constraint "check_out > check_in", name: "check_checkout_after_checkin"
     t.check_constraint "guests_count > 0", name: "check_guests_count_positive"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'confirmed'::character varying, 'checked_in'::character varying, 'checked_out'::character varying, 'cancelled'::character varying, 'no_show'::character varying]::text[])", name: "check_booking_status_valid"
   end
 
   create_table "guests", force: :cascade do |t|
@@ -58,6 +62,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
     t.string "timezone", default: "UTC", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "min_stay_nights", default: 1, null: false
+    t.string "check_in_time", default: "14:00", null: false
+    t.string "check_out_time", default: "11:00", null: false
     t.index ["email"], name: "index_hotels_on_email", unique: true
   end
 

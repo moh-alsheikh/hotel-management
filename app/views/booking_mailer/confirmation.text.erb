@@ -1,0 +1,59 @@
+================================================================
+<%= @hotel.name.upcase %>
+BOOKING CONFIRMED
+================================================================
+
+Dear <%= @guest.full_name %>,
+
+Thank you for choosing <%= @hotel.name %>. Your booking has been
+confirmed. Please keep this email for your records.
+
+----------------------------------------------------------------
+BOOKING REFERENCE: #<%= @booking.id %>
+----------------------------------------------------------------
+
+STAY DETAILS
+------------
+Check-in:   <%= @booking.check_in.strftime('%A, %B %d, %Y') %><%= @hotel.check_in_time.present? ? " (from #{@hotel.check_in_time})" : '' %>
+Check-out:  <%= @booking.check_out.strftime('%A, %B %d, %Y') %><%= @hotel.check_out_time.present? ? " (by #{@hotel.check_out_time})" : '' %>
+Duration:   <%= @booking.nights %> <%= 'night'.pluralize(@booking.nights) %>
+Guests:     <%= @booking.guests_count %> <%= 'guest'.pluralize(@booking.guests_count) %>
+
+ROOM
+----
+<%= @room.display_name %>
+Room <%= @room.number %> — <%= @room.room_type.to_s.humanize %>
+
+PRICE SUMMARY
+-------------
+Rate per night:  $<%= number_with_precision(@room.price_per_night, precision: 2, delimiter: ',') %>
+<%= @booking.nights %> <%= 'night'.pluralize(@booking.nights) %>:        x <%= @booking.nights %>
+                 ──────────────────
+Total:           $<%= number_with_precision(@booking.total_price, precision: 2, delimiter: ',') %>
+<% if @booking.deposit_required? %>
+
+DEPOSIT REQUIRED
+----------------
+A 50% deposit of $<%= number_with_precision(@booking.deposit_amount, precision: 2, delimiter: ',') %> is required to secure
+your reservation. Our team will contact you with payment
+instructions.
+<% end %>
+<% if @booking.special_requests.present? %>
+
+SPECIAL REQUESTS
+----------------
+"<%= @booking.special_requests %>"
+<% end %>
+
+----------------------------------------------------------------
+
+We look forward to welcoming you.
+
+If you have any questions, please contact the hotel directly.
+
+<%= @hotel.name %>
+
+This is a transactional email confirming your booking. You are
+receiving this because you made a reservation at <%= @hotel.name %>.
+
+================================================================

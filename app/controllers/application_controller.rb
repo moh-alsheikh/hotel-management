@@ -46,9 +46,17 @@ class ApplicationController < ActionController::Base
     current_user
   end
 
-  # Redirect back (or to root) with a flash alert when authorisation fails.
+  # Redirect guests to availability after sign-in; everyone else to the dashboard.
+  def after_sign_in_path_for(resource)
+    resource.guest? ? availability_path : root_path
+  end
+
+  # Redirect back with a flash alert when authorisation fails.
+  # Guests fall back to availability (not root) to avoid a redirect loop
+  # since the dashboard is staff-only.
   def handle_not_authorized
     flash[:alert] = 'You are not authorized to perform this action.'
-    redirect_back(fallback_location: root_path)
+    fallback = current_user&.guest? ? availability_path : root_path
+    redirect_back(fallback_location: fallback)
   end
 end

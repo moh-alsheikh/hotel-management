@@ -33,6 +33,11 @@ class BookingPolicy < ApplicationPolicy
     admin? || receptionist?
   end
 
+  # TASK-009: no_show follows the same front-desk access pattern.
+  def no_show?
+    admin? || receptionist?
+  end
+
   # Only admins may hard-delete a booking record.
   def destroy?
     admin?

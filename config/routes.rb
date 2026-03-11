@@ -10,10 +10,13 @@ Rails.application.routes.draw do
       patch :check_in
       patch :check_out
       patch :cancel
+      patch :no_show
     end
   end
 
   resources :guests
+
+  get '/availability', to: 'availability#index', as: :availability
 
   resources :rooms do
     collection { get :grid }

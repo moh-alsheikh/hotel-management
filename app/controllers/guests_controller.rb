@@ -4,6 +4,7 @@ class GuestsController < ApplicationController
   before_action :set_guest, only: [:show, :edit, :update, :destroy]
 
   def index
+    authorize Guest
     @guests = policy_scope(Guest).order(:last_name, :first_name)
     @guests = @guests.search(params[:q]) if params[:q].present?
   end

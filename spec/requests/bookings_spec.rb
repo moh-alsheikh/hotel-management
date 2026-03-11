@@ -4,7 +4,7 @@ require 'rails_helper'
 
 RSpec.describe 'Bookings', type: :request do
   let(:hotel)       { create(:hotel) }
-  let(:room)        { create(:room, hotel: hotel, price_per_night: 200.00) }
+  let(:room)        { create(:room, :double, hotel: hotel, price_per_night: 200.00) }
   let(:guest)       { create(:guest) }
 
   # ---------------------------------------------------------------------------
@@ -224,14 +224,14 @@ RSpec.describe 'Bookings', type: :request do
     before { sign_in user }
 
     it 'transitions the booking status to cancelled' do
-      patch cancel_booking_path(booking)
+      patch cancel_booking_path(booking), params: { cancellation_reason: 'Guest requested cancellation' }
       expect(booking.reload.status).to eq('cancelled')
     end
 
     it 'redirects to the booking with a notice' do
-      patch cancel_booking_path(booking)
+      patch cancel_booking_path(booking), params: { cancellation_reason: 'Guest requested cancellation' }
       expect(response).to redirect_to(booking_path(booking))
-      expect(flash[:notice]).to eq('Booking cancelled.')
+      expect(flash[:notice]).to eq('Booking has been cancelled.')
     end
 
     context 'when the room is occupied at the time of cancellation' do
@@ -253,7 +253,7 @@ RSpec.describe 'Bookings', type: :request do
       end
 
       it 'sets the room back to available when the room was occupied' do
-        patch cancel_booking_path(occupied_booking)
+        patch cancel_booking_path(occupied_booking), params: { cancellation_reason: 'Guest requested cancellation' }
         expect(occupied_room.reload.status).to eq('available')
       end
     end
