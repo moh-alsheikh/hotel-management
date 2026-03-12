@@ -4,7 +4,7 @@
 # ------------------
 # Governs access to the availability search feature.
 #
-# Permitted roles: admin, receptionist, housekeeping, and guest.
+# Permitted roles: admin, manager, receptionist, housekeeping, and guest.
 #
 # Security guarantees for guest access
 # --------------------------------------
@@ -33,6 +33,6 @@
 # directly rather than policy_scope.
 class AvailabilityPolicy < ApplicationPolicy
   def index?
-    user.admin? || user.receptionist? || user.housekeeping? || user.guest?
+    admin? || manager? || receptionist? || housekeeping? || user.guest?
   end
 end

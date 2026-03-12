@@ -63,6 +63,11 @@ class ApplicationPolicy
     user.admin?
   end
 
+  # True when the current user has the manager role.
+  def manager?
+    user.manager?
+  end
+
   # True when the current user is a receptionist.
   def receptionist?
     user.receptionist?
@@ -71,5 +76,10 @@ class ApplicationPolicy
   # True when the current user is housekeeping staff.
   def housekeeping?
     user.housekeeping?
+  end
+
+  # True for any staff role that can manage bookings and guests.
+  def managing_staff?
+    admin? || manager? || receptionist?
   end
 end

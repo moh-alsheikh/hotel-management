@@ -1,41 +1,40 @@
 # frozen_string_literal: true
 
 class BookingPolicy < ApplicationPolicy
-  # Admins and receptionists can list all bookings.
+  # Admin, manager, and receptionist can list all bookings.
   def index?
-    admin? || receptionist?
+    managing_staff?
   end
 
-  # Admins and receptionists can view any booking.
+  # Admin, manager, and receptionist can view any booking.
   # A guest may view their own booking record.
   def show?
-    admin? || receptionist? || guest_owns_record?
+    managing_staff? || guest_owns_record?
   end
 
   def create?
-    admin? || receptionist?
+    managing_staff?
   end
 
   def update?
-    admin? || receptionist?
+    managing_staff?
   end
 
-  # Front-desk actions available to admins and receptionists.
+  # Front-desk lifecycle actions available to admin, manager, and receptionist.
   def check_in?
-    admin? || receptionist?
+    managing_staff?
   end
 
   def check_out?
-    admin? || receptionist?
+    managing_staff?
   end
 
   def cancel?
-    admin? || receptionist?
+    managing_staff?
   end
 
-  # TASK-009: no_show follows the same front-desk access pattern.
   def no_show?
-    admin? || receptionist?
+    managing_staff?
   end
 
   # Only admins may hard-delete a booking record.
@@ -45,7 +44,7 @@ class BookingPolicy < ApplicationPolicy
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      if user.admin?
+      if user.admin? || user.manager?
         scope.all
       elsif user.guest?
         scope.joins(:guest).where(guests: { email: user.email })

@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 class DashboardPolicy < ApplicationPolicy
-  # Only admin and receptionist roles may access the dashboard.
-  # Housekeeping and guest roles are excluded.
+  # Admin, manager, and receptionist may access the operations dashboard.
+  # Housekeeping and guest roles are excluded — they have dedicated views.
   def show?
-    admin? || receptionist?
+    managing_staff?
   end
 
   class Scope < ApplicationPolicy::Scope

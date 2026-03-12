@@ -119,6 +119,18 @@ admin = User.find_or_create_by!(email: 'admin@hotel.com') do |u|
 end
 puts "   Admin:        #{admin.email}"
 
+# Manager — oversees day-to-day operations, manages bookings and rooms,
+# views reports. Cannot change hotel-level settings (admin only).
+manager = User.find_or_create_by!(email: 'manager@hotel.com') do |u|
+  u.first_name = 'Operations'
+  u.last_name  = 'Manager'
+  u.password   = 'Password123!'
+  u.role       = 'manager'
+  u.hotel      = hotel
+  u.active     = true
+end
+puts "   Manager:      #{manager.email}"
+
 receptionist = User.find_or_create_by!(email: 'reception@hotel.com') do |u|
   u.first_name = 'Front'
   u.last_name  = 'Desk'
