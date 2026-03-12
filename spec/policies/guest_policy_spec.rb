@@ -22,6 +22,20 @@ RSpec.describe GuestPolicy, type: :policy do
   end
 
   # ---------------------------------------------------------------------------
+  # Manager — full access except destroy
+  # ---------------------------------------------------------------------------
+  context 'when the user is a manager' do
+    let(:user) { create(:user, :manager, hotel: hotel) }
+
+    it { is_expected.to permit_action(:index) }
+    it { is_expected.to permit_action(:show) }
+    it { is_expected.to permit_action(:create) }
+    it { is_expected.to permit_action(:update) }
+
+    it { is_expected.to forbid_action(:destroy) }
+  end
+
+  # ---------------------------------------------------------------------------
   # Receptionist
   # ---------------------------------------------------------------------------
   context 'when the user is a receptionist' do
@@ -36,7 +50,7 @@ RSpec.describe GuestPolicy, type: :policy do
   end
 
   # ---------------------------------------------------------------------------
-  # Housekeeping
+  # Housekeeping — denied entirely
   # ---------------------------------------------------------------------------
   context 'when the user is housekeeping staff' do
     let(:user) { create(:user, :housekeeping, hotel: hotel) }
@@ -49,7 +63,7 @@ RSpec.describe GuestPolicy, type: :policy do
   end
 
   # ---------------------------------------------------------------------------
-  # Guest role
+  # Guest role — denied entirely
   # ---------------------------------------------------------------------------
   context 'when the user has the guest role' do
     let(:user) { create(:user, :guest_role, hotel: hotel) }
