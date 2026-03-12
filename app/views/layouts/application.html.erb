@@ -44,9 +44,10 @@
 
         <%# Current user info + logout %>
         <div class="flex items-center gap-4">
-          <%# Role badge %>
+          <%# Role badge — color-coded per role %>
           <% role_colors = {
                'admin'        => 'bg-purple-600 text-purple-100',
+               'manager'      => 'bg-indigo-600 text-indigo-100',
                'receptionist' => 'bg-blue-600 text-blue-100',
                'housekeeping' => 'bg-teal-600 text-teal-100',
                'guest'        => 'bg-slate-500 text-slate-100'
@@ -54,12 +55,14 @@
              role_css = role_colors.fetch(current_user.role.to_s, 'bg-slate-500 text-slate-100')
           %>
           <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white font-semibold text-sm">
+            <div class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white font-semibold text-sm"
+                 aria-hidden="true">
               <%= current_user.first_name[0].upcase %><%= current_user.last_name[0].upcase %>
             </div>
-            <div class="hidden sm:flex flex-col">
+            <div class="hidden sm:flex flex-col" aria-label="Signed in as <%= current_user.full_name %>, role: <%= current_user.role.to_s.humanize %>">
               <span class="text-white text-sm font-medium leading-tight"><%= current_user.full_name %></span>
-              <span class="px-1.5 py-0.5 rounded text-xs font-medium <%= role_css %> w-fit capitalize">
+              <span class="px-1.5 py-0.5 rounded text-xs font-medium <%= role_css %> w-fit capitalize"
+                    role="status">
                 <%= current_user.role.to_s.humanize %>
               </span>
             </div>
@@ -68,8 +71,9 @@
           <%# Logout %>
           <%= button_to destroy_user_session_path, method: :delete,
                 class: "flex items-center gap-1.5 text-slate-400 hover:text-white text-sm font-medium px-3 py-1.5 rounded-md hover:bg-slate-700 transition-colors duration-150",
-                data: { turbo: "false" } do %>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                data: { turbo: "false" },
+                aria: { label: "Sign out" } do %>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" />
             </svg>
             <span class="hidden sm:inline">Sign out</span>
@@ -83,21 +87,23 @@
       <div class="flex pt-16 min-h-screen">
 
         <%# LEFT SIDEBAR %>
-        <nav class="fixed left-0 top-16 bottom-0 w-64 bg-slate-800 overflow-y-auto z-40 border-r border-slate-700">
+        <nav class="fixed left-0 top-16 bottom-0 w-64 bg-slate-800 overflow-y-auto z-40 border-r border-slate-700"
+             aria-label="Main navigation">
           <div class="px-3 py-4 space-y-1">
 
-            <%# Section: Main %>
+            <%# ---- Section: Main ---- %>
             <p class="px-3 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Main</p>
 
             <% if current_user.guest? %>
-              <%# Guests land on availability — they have no access to the dashboard %>
+              <%# Guests land on availability — no access to the dashboard %>
               <%= nav_link "Check Availability", availability_path %>
             <% else %>
+              <%# Dashboard: all staff roles %>
               <%= nav_link "Dashboard", root_path %>
             <% end %>
 
-            <% if current_user.admin? || current_user.receptionist? %>
-              <%# Section: Front Desk %>
+            <%# ---- Section: Front Desk — admin, manager, receptionist ---- %>
+            <% if current_user.admin? || current_user.manager? || current_user.receptionist? %>
               <p class="px-3 mt-5 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Front Desk</p>
 
               <%= nav_link "Availability", availability_path %>
@@ -105,18 +111,19 @@
               <%= nav_link "Guests", guests_path %>
             <% end %>
 
+            <%# ---- Section: Property — all staff (rooms) ---- %>
             <% if current_user.can_manage_rooms? %>
-              <%# Section: Property %>
               <p class="px-3 mt-5 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Property</p>
 
               <%= nav_link "Rooms", rooms_path %>
+              <%= nav_link "Room Grid", grid_rooms_path %>
             <% end %>
 
+            <%# ---- Section: Administration — admin only ---- %>
             <% if current_user.admin? %>
-              <%# Section: Administration %>
               <p class="px-3 mt-5 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Administration</p>
 
-              <%= nav_link "Users", admin_users_path %>
+              <%= nav_link "Staff Management", staff_index_path %>
               <%= nav_link "Hotel Settings", admin_hotels_path %>
             <% end %>
 
@@ -129,14 +136,14 @@
         </nav>
 
         <%# MAIN CONTENT AREA %>
-        <main class="flex-1 ml-64 min-h-full">
+        <main class="flex-1 ml-64 min-h-full" id="main-content">
           <%# Flash messages %>
           <div class="px-6 pt-4" id="flash-container">
             <%= render "layouts/flash" %>
           </div>
 
           <%# Page content %>
-          <div class="px-6 py-6" data-turbo-frame="main-content">
+          <div class="px-6 py-6">
             <%= yield %>
           </div>
         </main>
