@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   resources :guests
 
   get '/availability', to: 'availability#index', as: :availability
+  get '/arrivals',     to: 'arrivals#index',     as: :arrivals
 
   resources :rooms do
     collection { get :grid }
