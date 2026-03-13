@@ -62,6 +62,19 @@ class RoomsController < ApplicationController
   def update_status
     authorize @room, :update_status?
     new_status = params[:status]
+
+    # Housekeeping may only update rooms that are cleaning or maintenance,
+    # and may only set them to available, cleaning, or maintenance —
+    # never occupied (that is set automatically on check-in by staff).
+    if current_user.housekeeping?
+      if @room.status_occupied?
+        return redirect_to rooms_path, alert: "Occupied rooms cannot be updated by housekeeping."
+      end
+      if new_status == "occupied"
+        return redirect_to rooms_path, alert: "Housekeeping cannot mark a room as occupied."
+      end
+    end
+
     if Room.statuses.key?(new_status) && @room.update(status: new_status)
       respond_to do |format|
         format.html { redirect_to rooms_path, notice: "Room #{@room.number} status updated to #{new_status}." }

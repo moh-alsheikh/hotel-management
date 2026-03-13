@@ -68,8 +68,8 @@
     </dl>
   </div>
 
-  <%# Update status (housekeeping) %>
-  <% if policy(@room).update_status? %>
+  <%# Update status — hidden from housekeeping when room is occupied %>
+  <% if policy(@room).update_status? && !(current_user.housekeeping? && @room.status_occupied?) %>
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
       <h2 class="text-base font-semibold text-gray-900 mb-3">Update Status</h2>
       <%= form_with url: update_status_room_path(@room), method: :patch, class: "flex items-center gap-3" do |f| %>
@@ -82,7 +82,8 @@
     </div>
   <% end %>
 
-  <%# Current and upcoming bookings %>
+  <%# Current and upcoming bookings — hidden from housekeeping %>
+  <% unless current_user.housekeeping? %>
   <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
     <h2 class="text-base font-semibold text-gray-900 mb-4">Bookings</h2>
     <% upcoming = @room.bookings.where(status: %w[confirmed checked_in]).order(:check_in) %>
@@ -113,4 +114,5 @@
       <p class="text-sm text-gray-500">No current or upcoming bookings for this room.</p>
     <% end %>
   </div>
+  <% end %>
 </div>

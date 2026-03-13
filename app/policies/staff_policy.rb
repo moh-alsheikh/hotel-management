@@ -6,6 +6,15 @@ class StaffPolicy < ApplicationPolicy
     admin?
   end
 
+  # Only admins may invite new staff members.
+  def new?
+    admin?
+  end
+
+  def create?
+    admin?
+  end
+
   # Only admins may view the edit form for a staff member's role.
   def edit?
     admin?

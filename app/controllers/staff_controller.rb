@@ -4,12 +4,29 @@ class StaffController < ApplicationController
   before_action :set_staff_member, only: [:edit, :update]
 
   # GET /staff
-  # Lists all non-guest users. Scoped via StaffPolicy::Scope.
   def index
     authorize User, policy_class: StaffPolicy
     @staff = policy_scope(User, policy_scope_class: StaffPolicy::Scope)
                .includes(:hotel)
                .order(:role, :last_name, :first_name)
+  end
+
+  # GET /staff/new
+  def new
+    authorize User, policy_class: StaffPolicy
+    @staff_member = User.new
+  end
+
+  # POST /staff
+  def create
+    authorize User, policy_class: StaffPolicy
+    @staff_member = User.new(new_staff_params)
+    @staff_member.role ||= :receptionist
+    if @staff_member.save
+      redirect_to staff_index_path, notice: "#{@staff_member.full_name} was added as #{@staff_member.role}."
+    else
+      render :new, status: :unprocessable_entity
+    end
   end
 
   # GET /staff/:id/edit
@@ -29,14 +46,16 @@ class StaffController < ApplicationController
 
   private
 
-  # Fetch the target user from the full non-guest scope so that admins can
-  # reach any staff member, but the record is still gated via policy_scope.
   def set_staff_member
     @staff_member = policy_scope(User, policy_scope_class: StaffPolicy::Scope).find(params[:id])
   end
 
-  # Only permit the role attribute — no other user attributes may be mass-assigned
-  # through this controller.
+  # Params for creating a new staff member (includes credentials + role).
+  def new_staff_params
+    params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :role, :hotel_id)
+  end
+
+  # Params for updating an existing staff member (role only).
   def staff_params
     params.require(:user).permit(:role)
   end

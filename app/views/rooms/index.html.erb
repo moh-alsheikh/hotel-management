@@ -51,10 +51,14 @@
             <td class="px-4 py-3 text-sm text-gray-600"><%= room.capacity %></td>
             <td class="px-4 py-3 text-sm text-gray-600">$<%= number_with_precision(room.price_per_night, precision: 2) %></td>
             <td class="px-4 py-3">
-              <% if policy(room).update_status? %>
+              <% can_change_status = policy(room).update_status? && !(current_user.housekeeping? && room.status_occupied?) %>
+              <% if can_change_status %>
                 <%= form_with url: update_status_room_path(room), method: :patch, class: "flex items-center gap-2" do |f| %>
+                  <% status_options = current_user.housekeeping? ?
+                        Room.statuses.keys.reject { |s| s == "occupied" } :
+                        Room.statuses.keys %>
                   <%= f.select :status,
-                        Room.statuses.keys.map { |s| [s.humanize, s] },
+                        status_options.map { |s| [s.humanize, s] },
                         { selected: room.status },
                         class: "block rounded border-gray-300 text-xs focus:border-indigo-500 focus:ring-indigo-500" %>
                   <%= f.submit "Set", class: "rounded bg-indigo-600 px-2 py-1 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>
