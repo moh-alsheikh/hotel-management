@@ -147,6 +147,34 @@ RSpec.describe 'Rooms', type: :request do
         expect(response).to redirect_to(rooms_path)
         expect(room.reload.status).to eq('cleaning')
       end
+
+      it 'redirects with an alert when attempting to update an occupied room' do
+        room.update!(status: :occupied)
+        patch update_status_room_path(room), params: { status: 'cleaning' }
+
+        expect(response).to redirect_to(rooms_path)
+        expect(flash[:alert]).to include('Occupied rooms cannot be updated by housekeeping')
+      end
+
+      it 'does not change the status of an occupied room' do
+        room.update!(status: :occupied)
+        expect {
+          patch update_status_room_path(room), params: { status: 'cleaning' }
+        }.not_to change { room.reload.status }
+      end
+
+      it 'redirects with an alert when trying to set status to occupied' do
+        patch update_status_room_path(room), params: { status: 'occupied' }
+
+        expect(response).to redirect_to(rooms_path)
+        expect(flash[:alert]).to include('Housekeeping cannot mark a room as occupied')
+      end
+
+      it 'does not change the status when housekeeping tries to set occupied' do
+        expect {
+          patch update_status_room_path(room), params: { status: 'occupied' }
+        }.not_to change { room.reload.status }
+      end
     end
 
     context 'when the user is a receptionist' do

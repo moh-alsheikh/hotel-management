@@ -64,6 +64,181 @@ RSpec.describe 'Staff', type: :request do
   end
 
   # ---------------------------------------------------------------------------
+  # GET /staff/new — new staff creation form
+  # ---------------------------------------------------------------------------
+  describe 'GET /staff/new' do
+    context 'when the user is not authenticated' do
+      it 'redirects to the sign-in page' do
+        get new_staff_path
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when the user is an admin' do
+      let(:user) { create(:user, :admin, hotel: hotel) }
+
+      before { sign_in user }
+
+      it 'returns HTTP 200' do
+        get new_staff_path
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'when the user is a manager' do
+      let(:user) { create(:user, :manager, hotel: hotel) }
+
+      before { sign_in user }
+
+      it 'redirects with a flash alert (Pundit not authorized)' do
+        get new_staff_path
+        expect(response).to have_http_status(:redirect)
+        follow_redirect!
+        expect(response.body).to include('not authorized')
+      end
+    end
+
+    context 'when the user is a receptionist' do
+      let(:user) { create(:user, :receptionist, hotel: hotel) }
+
+      before { sign_in user }
+
+      it 'redirects with a flash alert (Pundit not authorized)' do
+        get new_staff_path
+        expect(response).to have_http_status(:redirect)
+        follow_redirect!
+        expect(response.body).to include('not authorized')
+      end
+    end
+
+    context 'when the user is housekeeping' do
+      let(:user) { create(:user, :housekeeping, hotel: hotel) }
+
+      before { sign_in user }
+
+      it 'redirects with a flash alert (Pundit not authorized)' do
+        get new_staff_path
+        expect(response).to have_http_status(:redirect)
+        follow_redirect!
+        expect(response.body).to include('not authorized')
+      end
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # POST /staff — create a new staff member
+  # ---------------------------------------------------------------------------
+  describe 'POST /staff' do
+    let(:valid_params) do
+      {
+        user: {
+          first_name:            'Jane',
+          last_name:             'Doe',
+          email:                 "jane.doe.#{SecureRandom.hex(4)}@example.com",
+          password:              'Password123!',
+          password_confirmation: 'Password123!',
+          role:                  'receptionist',
+          hotel_id:              hotel.id
+        }
+      }
+    end
+
+    context 'when the user is not authenticated' do
+      it 'redirects to the sign-in page' do
+        post staff_index_path, params: valid_params
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when the user is an admin' do
+      let(:user) { create(:user, :admin, hotel: hotel) }
+
+      before { sign_in user }
+
+      it 'creates a new staff member and redirects to the staff index' do
+        expect {
+          post staff_index_path, params: valid_params
+        }.to change(User, :count).by(1)
+
+        expect(response).to redirect_to(staff_index_path)
+      end
+
+      it 'persists the correct role for the new staff member' do
+        post staff_index_path, params: valid_params
+        created = User.find_by(email: valid_params[:user][:email])
+        expect(created.role).to eq('receptionist')
+      end
+
+      it 'includes the staff member name in the flash notice' do
+        post staff_index_path, params: valid_params
+        expect(flash[:notice]).to include('Jane Doe')
+      end
+
+      it 'renders the form again (422) when params are invalid' do
+        post staff_index_path, params: { user: { first_name: '', last_name: '', email: '', password: '' } }
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
+
+    context 'when the user is a manager' do
+      let(:user) { create(:user, :manager, hotel: hotel) }
+
+      before { sign_in user }
+
+      it 'does not create a new user' do
+        expect {
+          post staff_index_path, params: valid_params
+        }.not_to change(User, :count)
+      end
+
+      it 'redirects with a flash alert (Pundit not authorized)' do
+        post staff_index_path, params: valid_params
+        expect(response).to have_http_status(:redirect)
+        follow_redirect!
+        expect(response.body).to include('not authorized')
+      end
+    end
+
+    context 'when the user is a receptionist' do
+      let(:user) { create(:user, :receptionist, hotel: hotel) }
+
+      before { sign_in user }
+
+      it 'does not create a new user' do
+        expect {
+          post staff_index_path, params: valid_params
+        }.not_to change(User, :count)
+      end
+
+      it 'redirects with a flash alert (Pundit not authorized)' do
+        post staff_index_path, params: valid_params
+        expect(response).to have_http_status(:redirect)
+        follow_redirect!
+        expect(response.body).to include('not authorized')
+      end
+    end
+
+    context 'when the user is housekeeping' do
+      let(:user) { create(:user, :housekeeping, hotel: hotel) }
+
+      before { sign_in user }
+
+      it 'does not create a new user' do
+        expect {
+          post staff_index_path, params: valid_params
+        }.not_to change(User, :count)
+      end
+
+      it 'redirects with a flash alert (Pundit not authorized)' do
+        post staff_index_path, params: valid_params
+        expect(response).to have_http_status(:redirect)
+        follow_redirect!
+        expect(response.body).to include('not authorized')
+      end
+    end
+  end
+
+  # ---------------------------------------------------------------------------
   # GET /staff/:id/edit — edit form
   # ---------------------------------------------------------------------------
   describe 'GET /staff/:id/edit' do

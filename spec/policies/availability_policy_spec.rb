@@ -25,9 +25,11 @@ RSpec.describe AvailabilityPolicy, type: :policy do
     it { is_expected.to permit_action(:index) }
   end
 
+  # Guests can browse availability (read-only, hotel-scoped, available rooms
+  # only). See AvailabilityPolicy for the full security rationale.
   context 'when the user has a guest role' do
     let(:user) { create(:user, :guest_role, hotel: hotel) }
 
-    it { is_expected.to forbid_action(:index) }
+    it { is_expected.to permit_action(:index) }
   end
 end

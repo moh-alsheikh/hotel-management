@@ -15,6 +15,8 @@ RSpec.describe StaffPolicy, type: :policy do
     let(:user) { create(:user, :admin, hotel: hotel) }
 
     it { is_expected.to permit_action(:index) }
+    it { is_expected.to permit_action(:new) }
+    it { is_expected.to permit_action(:create) }
     it { is_expected.to permit_action(:edit) }
     it { is_expected.to permit_action(:update) }
   end
@@ -26,6 +28,8 @@ RSpec.describe StaffPolicy, type: :policy do
     let(:user) { create(:user, :manager, hotel: hotel) }
 
     it { is_expected.to forbid_action(:index) }
+    it { is_expected.to forbid_action(:new) }
+    it { is_expected.to forbid_action(:create) }
     it { is_expected.to forbid_action(:edit) }
     it { is_expected.to forbid_action(:update) }
   end
@@ -37,6 +41,8 @@ RSpec.describe StaffPolicy, type: :policy do
     let(:user) { create(:user, :receptionist, hotel: hotel) }
 
     it { is_expected.to forbid_action(:index) }
+    it { is_expected.to forbid_action(:new) }
+    it { is_expected.to forbid_action(:create) }
     it { is_expected.to forbid_action(:edit) }
     it { is_expected.to forbid_action(:update) }
   end
@@ -48,6 +54,8 @@ RSpec.describe StaffPolicy, type: :policy do
     let(:user) { create(:user, :housekeeping, hotel: hotel) }
 
     it { is_expected.to forbid_action(:index) }
+    it { is_expected.to forbid_action(:new) }
+    it { is_expected.to forbid_action(:create) }
     it { is_expected.to forbid_action(:edit) }
     it { is_expected.to forbid_action(:update) }
   end
@@ -59,6 +67,8 @@ RSpec.describe StaffPolicy, type: :policy do
     let(:user) { create(:user, :guest_role, hotel: hotel) }
 
     it { is_expected.to forbid_action(:index) }
+    it { is_expected.to forbid_action(:new) }
+    it { is_expected.to forbid_action(:create) }
     it { is_expected.to forbid_action(:edit) }
     it { is_expected.to forbid_action(:update) }
   end
