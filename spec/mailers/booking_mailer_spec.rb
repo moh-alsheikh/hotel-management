@@ -112,4 +112,70 @@ RSpec.describe BookingMailer, type: :mailer do
       end
     end
   end
+
+  describe '#checkout_confirmation' do
+    let(:checkout_booking) do
+      create(:booking,
+             hotel:     hotel,
+             room:      room,
+             guest:     guest,
+             status:    :checked_out,
+             check_in:  Date.parse('2026-04-01'),
+             check_out: Date.parse('2026-04-05'))
+    end
+
+    subject(:mail) { described_class.checkout_confirmation(checkout_booking) }
+
+    it 'sends to the correct guest email' do
+      expect(mail.to).to include(guest.email)
+    end
+
+    it 'has a subject containing the hotel name' do
+      expect(mail.subject).to include(hotel.name)
+    end
+
+    it 'has a subject indicating checkout confirmation' do
+      expect(mail.subject).to match(/checkout confirmation/i)
+    end
+
+    it 'includes the hotel name in the HTML body' do
+      expect(mail.html_part.body.decoded).to include(hotel.name)
+    end
+
+    it 'includes the guest full name in the HTML body' do
+      expect(mail.html_part.body.decoded).to include(guest.full_name)
+    end
+
+    it 'includes the room number in the HTML body' do
+      expect(mail.html_part.body.decoded).to include(room.number)
+    end
+
+    it 'includes the check-in date in the HTML body' do
+      expect(mail.html_part.body.decoded).to include('April 01, 2026')
+    end
+
+    it 'includes the check-out date in the HTML body' do
+      expect(mail.html_part.body.decoded).to include('April 05, 2026')
+    end
+
+    it 'includes the hotel name in the text body' do
+      expect(mail.text_part.body.decoded).to include(hotel.name)
+    end
+
+    it 'includes the guest full name in the text body' do
+      expect(mail.text_part.body.decoded).to include(guest.full_name)
+    end
+
+    it 'includes the room number in the text body' do
+      expect(mail.text_part.body.decoded).to include(room.number)
+    end
+
+    it 'includes the check-in date in the text body' do
+      expect(mail.text_part.body.decoded).to include('April 01, 2026')
+    end
+
+    it 'includes the check-out date in the text body' do
+      expect(mail.text_part.body.decoded).to include('April 05, 2026')
+    end
+  end
 end

@@ -73,6 +73,7 @@ class BookingsController < ApplicationController
     authorize @booking
     if @booking.status_checked_in? && @booking.update(status: :checked_out)
       @booking.room.update(status: :cleaning)
+      BookingMailer.checkout_confirmation(@booking).deliver_later
       redirect_to @booking, notice: "#{@booking.guest.full_name} checked out. Room #{@booking.room.number} queued for cleaning."
     else
       redirect_to @booking, alert: "Cannot check out: booking must be in checked_in status."
