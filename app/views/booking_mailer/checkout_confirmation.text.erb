@@ -1,0 +1,44 @@
+================================================================
+<%= @hotel.name.upcase %>
+CHECKOUT CONFIRMATION
+================================================================
+
+Dear <%= @guest.full_name %>,
+
+Thank you for staying at <%= @hotel.name %>. We hope you had a
+wonderful stay and look forward to welcoming you again.
+
+----------------------------------------------------------------
+BOOKING REFERENCE: #<%= @booking.id %>
+----------------------------------------------------------------
+
+STAY DETAILS
+------------
+Check-in:   <%= @booking.check_in.strftime('%A, %B %d, %Y') %>
+Check-out:  <%= @booking.check_out.strftime('%A, %B %d, %Y') %>
+Duration:   <%= @booking.nights %> <%= 'night'.pluralize(@booking.nights) %>
+
+ROOM
+----
+Room <%= @room.number %> — <%= @room.room_type.to_s.humanize %>
+
+STAY RECEIPT
+------------
+Rate per night:  $<%= number_with_precision(@room.price_per_night, precision: 2, delimiter: ',') %>
+<%= @booking.nights %> <%= 'night'.pluralize(@booking.nights) %>:        x <%= @booking.nights %>
+                 ──────────────────
+Total:           $<%= number_with_precision(@booking.total_price, precision: 2, delimiter: ',') %>
+
+----------------------------------------------------------------
+
+We hope to see you again soon.
+
+If you have any questions about your stay or this receipt,
+please contact the hotel directly.
+
+<%= @hotel.name %>
+
+This is a transactional email confirming your checkout from
+<%= @hotel.name %>.
+
+================================================================

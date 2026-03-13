@@ -74,7 +74,7 @@
       <h2 class="text-base font-semibold text-gray-900 mb-3">Update Status</h2>
       <%= form_with url: update_status_room_path(@room), method: :patch, class: "flex items-center gap-3" do |f| %>
         <%= f.select :status,
-              Room.statuses.keys.map { |s| [s.humanize, s] },
+              Room.statuses.keys.reject { |s| s == "occupied" }.map { |s| [s.humanize, s] },
               { selected: @room.status },
               class: "block rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
         <%= f.submit "Update Status", class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>

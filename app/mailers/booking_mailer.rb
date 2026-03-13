@@ -42,4 +42,21 @@ class BookingMailer < ApplicationMailer
       subject: "Your Booking Has Been Cancelled — #{@hotel.name}"
     )
   end
+
+  # Sends a checkout confirmation / stay receipt to the guest after they have
+  # checked out. Called via deliver_later from BookingsController#check_out.
+  #
+  # @param booking [Booking] a checked_out booking with guest, room, hotel loaded
+  #
+  def checkout_confirmation(booking)
+    @booking = booking
+    @guest   = booking.guest
+    @room    = booking.room
+    @hotel   = booking.hotel
+
+    mail(
+      to:      @guest.email,
+      subject: "Thank you for staying at #{@hotel.name} — Checkout Confirmation"
+    )
+  end
 end
