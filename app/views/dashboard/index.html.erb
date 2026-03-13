@@ -125,8 +125,9 @@
 </div>
 
 <%# ================================================================== %>
-<%# TWO-COLUMN: Today's Arrivals + Recent Bookings %>
+<%# TWO-COLUMN: Today's Arrivals + Recent Bookings (staff only) %>
 <%# ================================================================== %>
+<% unless current_user.housekeeping? %>
 <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
   <%# ---------------------------------------------------------------- %>
@@ -248,3 +249,4 @@
   </div>
 
 </div>
+<% end %>

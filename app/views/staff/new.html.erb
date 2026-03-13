@@ -1,0 +1,103 @@
+<% content_for :title, "Add Staff Member" %>
+
+<div class="px-4 sm:px-6 lg:px-8 py-8 max-w-xl mx-auto">
+  <%# Back link %>
+  <%= link_to staff_index_path,
+        class: "inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-6 font-medium" do %>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+    </svg>
+    Back to Staff Management
+  <% end %>
+
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+    <div class="px-6 py-5 border-b border-gray-200">
+      <h1 class="text-lg font-semibold text-gray-900">Add Staff Member</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Create a new employee account and assign their role.</p>
+    </div>
+
+    <div class="px-6 py-6">
+      <%= form_with model: @staff_member, url: staff_index_path, method: :post do |f| %>
+        <%# Validation errors %>
+        <% if @staff_member.errors.any? %>
+          <div class="mb-5 rounded-md bg-red-50 border border-red-200 p-4">
+            <p class="text-sm font-semibold text-red-800 mb-1">
+              <%= pluralize(@staff_member.errors.count, "error") %> prevented this account from being saved:
+            </p>
+            <ul class="list-disc list-inside text-sm text-red-700 space-y-0.5">
+              <% @staff_member.errors.full_messages.each do |msg| %>
+                <li><%= msg %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <%# Name row %>
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <%= f.label :first_name, class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :first_name,
+                  class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+                  autocomplete: "given-name" %>
+          </div>
+          <div>
+            <%= f.label :last_name, class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :last_name,
+                  class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+                  autocomplete: "family-name" %>
+          </div>
+        </div>
+
+        <%# Email %>
+        <div class="mb-4">
+          <%= f.label :email, class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.email_field :email,
+                class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+                autocomplete: "email" %>
+        </div>
+
+        <%# Password %>
+        <div class="mb-4">
+          <%= f.label :password, class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.password_field :password,
+                class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+                autocomplete: "new-password" %>
+          <p class="mt-1 text-xs text-gray-500">Minimum 8 characters. The employee can change this after signing in.</p>
+        </div>
+
+        <%# Password confirmation %>
+        <div class="mb-4">
+          <%= f.label :password_confirmation, "Confirm Password", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.password_field :password_confirmation,
+                class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+                autocomplete: "new-password" %>
+        </div>
+
+        <%# Role %>
+        <div class="mb-4">
+          <%= f.label :role, class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :role,
+                User.roles.keys.reject { |r| r == "guest" }.map { |r| [r.humanize, r] },
+                { selected: "receptionist", prompt: "Select a role" },
+                class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+        </div>
+
+        <%# Hotel %>
+        <div class="mb-6">
+          <%= f.label :hotel_id, "Hotel", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :hotel_id,
+                Hotel.order(:name).map { |h| [h.name, h.id] },
+                { selected: current_user.hotel_id, prompt: "Select a hotel" },
+                class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <%= f.submit "Add Staff Member",
+                class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 cursor-pointer" %>
+          <%= link_to "Cancel", staff_index_path,
+                class: "rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

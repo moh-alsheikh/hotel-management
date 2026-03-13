@@ -25,7 +25,9 @@
               data: { turbo_method: :delete, turbo_confirm: "Delete #{@guest.full_name}? This cannot be undone." },
               class: "rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-500" %>
       <% end %>
-      <%= link_to "New Booking", new_booking_path(guest_id: @guest.id), class: "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-500" %>
+      <% if policy(Booking.new).create? %>
+        <%= link_to "New Booking", new_booking_path(guest_id: @guest.id), class: "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-500" %>
+      <% end %>
     </div>
   </div>
 

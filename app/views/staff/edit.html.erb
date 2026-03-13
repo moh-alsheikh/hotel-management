@@ -1,0 +1,78 @@
+<% content_for :title, "Change Role — #{@staff_member.full_name}" %>
+
+<% role_colors = {
+  'admin'        => 'bg-purple-100 text-purple-800',
+  'manager'      => 'bg-indigo-100 text-indigo-800',
+  'receptionist' => 'bg-blue-100 text-blue-800',
+  'housekeeping' => 'bg-teal-100 text-teal-800'
+} %>
+
+<div class="px-4 sm:px-6 lg:px-8 py-8 max-w-xl mx-auto">
+  <%# Back link %>
+  <%= link_to staff_index_path,
+        class: "inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-6 font-medium",
+        aria: { label: "Back to Staff Management" } do %>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+    </svg>
+    Back to Staff Management
+  <% end %>
+
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+    <%# Header %>
+    <div class="px-6 py-5 border-b border-gray-200">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-slate-200 flex items-center justify-center text-base font-semibold text-slate-600 shrink-0"
+             aria-hidden="true">
+          <%= @staff_member.first_name[0].upcase %><%= @staff_member.last_name[0].upcase %>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900"><%= @staff_member.full_name %></h1>
+          <p class="text-sm text-gray-500"><%= @staff_member.email %></p>
+        </div>
+      </div>
+    </div>
+
+    <%# Current role %>
+    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+      <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Current Role</p>
+      <span class="inline-flex rounded-full px-2.5 py-0.5 text-sm font-medium capitalize
+                   <%= role_colors.fetch(@staff_member.role.to_s, 'bg-gray-100 text-gray-600') %>">
+        <%= @staff_member.role.to_s.humanize %>
+      </span>
+    </div>
+
+    <%# Role change form %>
+    <div class="px-6 py-6">
+      <%= form_with model: @staff_member, url: staff_path(@staff_member), method: :patch do |f| %>
+        <div class="mb-5">
+          <%= f.label :role, "New Role", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= f.select :role,
+                User.roles.keys.reject { |r| r == "guest" }.map { |r| [r.humanize, r] },
+                { selected: @staff_member.role },
+                class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+                aria: { label: "Select new role for #{@staff_member.full_name}" } %>
+          <p class="mt-1.5 text-xs text-gray-500">
+            Guest accounts are managed separately and cannot be assigned here.
+          </p>
+        </div>
+
+        <%# Role descriptions %>
+        <div class="rounded-md bg-amber-50 border border-amber-200 p-4 mb-5 text-xs text-amber-800 space-y-1">
+          <p class="font-semibold text-amber-900 mb-2">Role permission summary</p>
+          <p><strong>Admin</strong> &mdash; Full access including hotel settings and staff management.</p>
+          <p><strong>Manager</strong> &mdash; Manage bookings, guests, rooms. No hotel settings or staff management.</p>
+          <p><strong>Receptionist</strong> &mdash; Create &amp; manage bookings and guest records, update room status.</p>
+          <p><strong>Housekeeping</strong> &mdash; View rooms and update cleaning status only.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <%= f.submit "Save Role",
+                class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 cursor-pointer" %>
+          <%= link_to "Cancel", staff_index_path,
+                class: "rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

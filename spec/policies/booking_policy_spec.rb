@@ -28,6 +28,24 @@ RSpec.describe BookingPolicy, type: :policy do
   end
 
   # ---------------------------------------------------------------------------
+  # Manager — same CRUD access as receptionist, cannot destroy
+  # ---------------------------------------------------------------------------
+  context 'when the user is a manager' do
+    let(:user) { create(:user, :manager, hotel: hotel) }
+
+    it { is_expected.to permit_action(:index) }
+    it { is_expected.to permit_action(:show) }
+    it { is_expected.to permit_action(:create) }
+    it { is_expected.to permit_action(:update) }
+    it { is_expected.to permit_action(:check_in) }
+    it { is_expected.to permit_action(:check_out) }
+    it { is_expected.to permit_action(:cancel) }
+    it { is_expected.to permit_action(:no_show) }
+
+    it { is_expected.to forbid_action(:destroy) }
+  end
+
+  # ---------------------------------------------------------------------------
   # Receptionist
   # ---------------------------------------------------------------------------
   context 'when the user is a receptionist' do
@@ -42,6 +60,23 @@ RSpec.describe BookingPolicy, type: :policy do
     it { is_expected.to permit_action(:cancel) }
     it { is_expected.to permit_action(:no_show) }
 
+    it { is_expected.to forbid_action(:destroy) }
+  end
+
+  # ---------------------------------------------------------------------------
+  # Housekeeping — denied all booking actions
+  # ---------------------------------------------------------------------------
+  context 'when the user is housekeeping staff' do
+    let(:user) { create(:user, :housekeeping, hotel: hotel) }
+
+    it { is_expected.to forbid_action(:index) }
+    it { is_expected.to forbid_action(:show) }
+    it { is_expected.to forbid_action(:create) }
+    it { is_expected.to forbid_action(:update) }
+    it { is_expected.to forbid_action(:check_in) }
+    it { is_expected.to forbid_action(:check_out) }
+    it { is_expected.to forbid_action(:cancel) }
+    it { is_expected.to forbid_action(:no_show) }
     it { is_expected.to forbid_action(:destroy) }
   end
 
@@ -81,23 +116,6 @@ RSpec.describe BookingPolicy, type: :policy do
   end
 
   # ---------------------------------------------------------------------------
-  # Housekeeping
-  # ---------------------------------------------------------------------------
-  context 'when the user is housekeeping staff' do
-    let(:user) { create(:user, :housekeeping, hotel: hotel) }
-
-    it { is_expected.to forbid_action(:index) }
-    it { is_expected.to forbid_action(:show) }
-    it { is_expected.to forbid_action(:create) }
-    it { is_expected.to forbid_action(:update) }
-    it { is_expected.to forbid_action(:check_in) }
-    it { is_expected.to forbid_action(:check_out) }
-    it { is_expected.to forbid_action(:cancel) }
-    it { is_expected.to forbid_action(:no_show) }
-    it { is_expected.to forbid_action(:destroy) }
-  end
-
-  # ---------------------------------------------------------------------------
   # BookingPolicy::Scope — no_show visibility
   # ---------------------------------------------------------------------------
   describe 'Scope' do
@@ -118,6 +136,14 @@ RSpec.describe BookingPolicy, type: :policy do
 
       it 'includes no_show bookings' do
         expect(scope).to include(no_show_booking)
+      end
+    end
+
+    context 'when the user is a manager' do
+      let(:user) { create(:user, :manager, hotel: hotel) }
+
+      it 'includes all bookings (global scope like admin)' do
+        expect(scope).to include(confirmed_booking, no_show_booking)
       end
     end
 

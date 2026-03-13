@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_11_010001) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_12_230303) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -113,6 +113,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_010001) do
     t.index ["hotel_id"], name: "index_users_on_hotel_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
+    t.check_constraint "role::text = ANY (ARRAY['admin'::text, 'manager'::text, 'receptionist'::text, 'housekeeping'::text, 'guest'::text])", name: "check_user_role_valid"
   end
 
   add_foreign_key "bookings", "guests"

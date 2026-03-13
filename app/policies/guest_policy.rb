@@ -1,21 +1,22 @@
 # frozen_string_literal: true
 
 class GuestPolicy < ApplicationPolicy
-  # Admins and receptionists manage guest profiles.
+  # Admin, manager, and receptionist manage guest profiles.
+  # Housekeeping has no access to guest CRM records.
   def index?
-    admin? || receptionist?
+    managing_staff?
   end
 
   def show?
-    admin? || receptionist?
+    managing_staff?
   end
 
   def create?
-    admin? || receptionist?
+    managing_staff?
   end
 
   def update?
-    admin? || receptionist?
+    managing_staff?
   end
 
   # Only admins may permanently delete guest records.
@@ -26,8 +27,8 @@ class GuestPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
     def resolve
       # Guest-role users must never see the guest directory — return nothing.
-      # Admin/receptionist see all guest records (guests are hotel-global, not scoped).
-      return scope.none if user.guest?
+      # Admin/manager/receptionist see all guest records (guests are hotel-global).
+      return scope.none if user.guest? || user.housekeeping?
 
       scope.all
     end

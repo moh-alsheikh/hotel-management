@@ -13,6 +13,10 @@ FactoryBot.define do
       role { :admin }
     end
 
+    trait :manager do
+      role { :manager }
+    end
+
     trait :receptionist do
       role { :receptionist }
     end

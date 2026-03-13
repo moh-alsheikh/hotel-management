@@ -25,6 +25,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # Staff role management — admin only
+  resources :staff, only: [:index, :new, :create, :edit, :update]
+
   namespace :admin do
     resources :hotels
     resources :users

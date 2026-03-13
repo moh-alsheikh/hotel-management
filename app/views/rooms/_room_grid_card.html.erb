@@ -23,21 +23,23 @@
     <% end %>
   <% end %>
 
-  <!-- Quick status actions -->
-  <div class="mt-2 space-y-1">
-    <% if room.status_cleaning? || room.status_maintenance? %>
-      <%= button_to "Mark Available", update_status_room_path(room),
-            params: { status: "available" },
-            method: :patch,
-            class: "w-full text-xs py-1 px-2 bg-green-600 text-white rounded hover:bg-green-700",
-            data: { turbo_stream: true } %>
-    <% end %>
-    <% if room.status_available? && policy(room).update? %>
-      <%= button_to "Set Maintenance", update_status_room_path(room),
-            params: { status: "maintenance" },
-            method: :patch,
-            class: "w-full text-xs py-1 px-2 bg-gray-500 text-white rounded hover:bg-gray-600",
-            data: { turbo_stream: true } %>
-    <% end %>
-  </div>
+  <%# Quick status actions — gated by policy %>
+  <% if policy(room).update_status? %>
+    <div class="mt-2 space-y-1">
+      <% if room.status_cleaning? || room.status_maintenance? %>
+        <%= button_to "Mark Available", update_status_room_path(room),
+              params: { status: "available" },
+              method: :patch,
+              class: "w-full text-xs py-1 px-2 bg-green-600 text-white rounded hover:bg-green-700",
+              data: { turbo_stream: true } %>
+      <% end %>
+      <% if room.status_available? && policy(room).update? %>
+        <%= button_to "Set Maintenance", update_status_room_path(room),
+              params: { status: "maintenance" },
+              method: :patch,
+              class: "w-full text-xs py-1 px-2 bg-gray-500 text-white rounded hover:bg-gray-600",
+              data: { turbo_stream: true } %>
+      <% end %>
+    </div>
+  <% end %>
 </div>

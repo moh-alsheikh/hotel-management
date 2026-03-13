@@ -23,7 +23,22 @@ RSpec.describe RoomPolicy, type: :policy do
   end
 
   # ---------------------------------------------------------------------------
-  # Receptionist
+  # Manager — can create/update rooms, cannot destroy, can update_status
+  # ---------------------------------------------------------------------------
+  context 'when the user is a manager' do
+    let(:user) { create(:user, :manager, hotel: hotel) }
+
+    it { is_expected.to permit_action(:index) }
+    it { is_expected.to permit_action(:show) }
+    it { is_expected.to permit_action(:create) }
+    it { is_expected.to permit_action(:update) }
+    it { is_expected.to permit_action(:update_status) }
+
+    it { is_expected.to forbid_action(:destroy) }
+  end
+
+  # ---------------------------------------------------------------------------
+  # Receptionist — read + update_status only, no create/update/destroy
   # ---------------------------------------------------------------------------
   context 'when the user is a receptionist' do
     let(:user) { create(:user, :receptionist, hotel: hotel) }
@@ -38,7 +53,7 @@ RSpec.describe RoomPolicy, type: :policy do
   end
 
   # ---------------------------------------------------------------------------
-  # Housekeeping
+  # Housekeeping — read + update_status only, no create/update/destroy
   # ---------------------------------------------------------------------------
   context 'when the user is housekeeping staff' do
     let(:user) { create(:user, :housekeeping, hotel: hotel) }
@@ -53,7 +68,7 @@ RSpec.describe RoomPolicy, type: :policy do
   end
 
   # ---------------------------------------------------------------------------
-  # Guest role
+  # Guest role — denied all room actions
   # ---------------------------------------------------------------------------
   context 'when the user has the guest role' do
     let(:user) { create(:user, :guest_role, hotel: hotel) }

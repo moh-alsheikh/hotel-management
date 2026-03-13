@@ -14,11 +14,16 @@ class User < ApplicationRecord
   # ---------------------------------------------------------------------------
   # Enums
   # ---------------------------------------------------------------------------
+  # String-backed enum — values stored as-is in the DB role column.
+  # Order: least-privileged first, most-privileged last.
+  #   receptionist (0) → housekeeping (1) → manager (2) → admin (3) → guest (4)
+  # Note: guest is a portal-access role, not a staff role.
   enum :role, {
-    admin:        'admin',
-    receptionist: 'receptionist',
-    housekeeping: 'housekeeping',
-    guest:        'guest'
+    receptionist: "receptionist",
+    housekeeping: "housekeeping",
+    manager:      "manager",
+    admin:        "admin",
+    guest:        "guest"
   }, prefix: false
 
   # ---------------------------------------------------------------------------
@@ -38,7 +43,7 @@ class User < ApplicationRecord
   # Scopes
   # ---------------------------------------------------------------------------
   scope :active, -> { where(active: true) }
-  scope :staff,  -> { where.not(role: 'guest') }
+  scope :staff,  -> { where.not(role: "guest") }
 
   # ---------------------------------------------------------------------------
   # Instance methods
@@ -49,13 +54,13 @@ class User < ApplicationRecord
     "#{first_name} #{last_name}".strip
   end
 
-  # Admins and receptionists manage bookings.
+  # Admins, managers, and receptionists manage bookings.
   def can_manage_bookings?
-    admin? || receptionist?
+    admin? || manager? || receptionist?
   end
 
-  # Admins, receptionists, and housekeeping staff can manage rooms.
+  # Admins, managers, receptionists, and housekeeping staff can manage rooms.
   def can_manage_rooms?
-    admin? || receptionist? || housekeeping?
+    admin? || manager? || receptionist? || housekeeping?
   end
 end
