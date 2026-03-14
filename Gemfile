@@ -72,7 +72,7 @@ group :development, :test do
   gem "faker"
 
   # Pundit policy matchers for RSpec
-  gem "pundit-matchers", "~> 3.1"
+  gem "pundit-matchers", "~> 4.0"
 end
 
 group :development do
