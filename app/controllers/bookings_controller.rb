@@ -2,7 +2,7 @@
 
 class BookingsController < ApplicationController
   include HotelScoped
-  before_action :set_booking, only: [:show, :edit, :update, :destroy, :check_in, :check_out, :cancel, :no_show]
+  before_action :set_booking, only: [:show, :edit, :update, :destroy, :check_in, :check_out, :cancel, :no_show, :statement]
 
   # TASK-010: filter support via chained scopes
   def index
@@ -110,6 +110,16 @@ class BookingsController < ApplicationController
     authorize @booking
     @booking.destroy
     redirect_to bookings_path, notice: "Booking deleted.", status: :see_other
+  end
+
+  # GET /bookings/:id/statement
+  def statement
+    authorize @booking, :show?
+    booking = Booking.includes(payments: :received_by, room: {}, guest: {}, hotel: {})
+                     .find(@booking.id)
+    pdf = BookingStatementPdf.new(booking: booking, hotel: booking.hotel)
+    filename = "statement_booking_#{booking.id}.pdf"
+    send_data pdf.render, filename: filename, type: "application/pdf", disposition: "attachment"
   end
 
   private

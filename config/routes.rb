@@ -11,6 +11,11 @@ Rails.application.routes.draw do
       patch :check_out
       patch :cancel
       patch :no_show
+      get   :statement
+    end
+
+    resources :payments, only: [:create] do
+      member { get :receipt }
     end
   end
 
@@ -33,6 +38,9 @@ Rails.application.routes.draw do
     resources :hotels
     resources :users
   end
+
+  # Payments — daily report (admin/manager only)
+  get '/payments/daily_report', to: 'payments#daily_report', as: :payments_daily_report
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
