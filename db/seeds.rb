@@ -4,6 +4,9 @@
 # Seeds — Hotel Management System
 # Run with: rails db:seed
 # Idempotent: uses find_or_create_by throughout
+#
+# NOTE: Credentials below are for DEVELOPMENT / DEMO use only.
+# Never use these accounts or passwords in a production environment.
 # =============================================================================
 
 puts '== Seeding hotel management system =='

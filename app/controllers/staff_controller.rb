@@ -51,11 +51,16 @@ class StaffController < ApplicationController
   end
 
   # Params for creating a new staff member (includes credentials + role).
+  # :role and :hotel_id are intentionally permitted here — this action is
+  # restricted to admins only via StaffPolicy#create? (Pundit).
+  # brakeman:ignore:MassAssignment
   def new_staff_params
     params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :role, :hotel_id)
   end
 
   # Params for updating an existing staff member (role only).
+  # :role is intentionally permitted — restricted to admins via StaffPolicy#update?.
+  # brakeman:ignore:MassAssignment
   def staff_params
     params.require(:user).permit(:role)
   end

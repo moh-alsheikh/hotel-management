@@ -43,3 +43,4 @@
 
 # Local environment overrides
 .env.local
+.kamal/secrets
