@@ -7,6 +7,7 @@ class Booking < ApplicationRecord
   belongs_to :hotel
   belongs_to :room
   belongs_to :guest
+  has_many   :payments, dependent: :destroy
 
   # ---------------------------------------------------------------------------
   # Enums
@@ -58,6 +59,8 @@ class Booking < ApplicationRecord
   # ---------------------------------------------------------------------------
   before_create :calculate_total_price
   before_create :flag_deposit_required
+  before_create :set_total_amount
+  before_update :update_total_amount_if_dates_changed
 
   # ---------------------------------------------------------------------------
   # Scopes
@@ -81,6 +84,21 @@ class Booking < ApplicationRecord
   # Returns true when this booking's dates overlap with the given date range.
   def overlaps_with?(other_check_in, other_check_out)
     check_in < other_check_out && check_out > other_check_in
+  end
+
+  # Sum of completed payments (excludes refunded).
+  def amount_paid
+    payments.completed.sum(:amount)
+  end
+
+  # Effective total: prefer total_amount, fall back to total_price for legacy bookings.
+  def effective_total
+    total_amount || total_price || BigDecimal('0')
+  end
+
+  # Outstanding balance: effective_total minus completed payments.
+  def outstanding_balance
+    [ effective_total - amount_paid, BigDecimal('0') ].max
   end
 
   # ---------------------------------------------------------------------------
@@ -120,6 +138,21 @@ class Booking < ApplicationRecord
     return unless room && check_in && check_out
 
     self.total_price = room.price_per_night * nights
+  end
+
+  # Sets total_amount = room rate * nights at booking creation.
+  def set_total_amount
+    return unless room && check_in && check_out
+
+    self.total_amount = room.price_per_night * nights
+  end
+
+  # Recalculates total_amount if check_in or check_out changed during update.
+  def update_total_amount_if_dates_changed
+    return unless room && (check_in_changed? || check_out_changed?)
+    return unless check_in && check_out
+
+    self.total_amount = room.price_per_night * nights
   end
 
   # Prevents illegal status transitions (e.g. checked_out -> pending).

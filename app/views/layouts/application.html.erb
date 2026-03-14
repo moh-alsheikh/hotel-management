@@ -120,6 +120,13 @@
               <%= nav_link "Room Grid", grid_rooms_path %>
             <% end %>
 
+            <%# ---- Section: Finance — admin and manager ---- %>
+            <% if current_user.admin? || current_user.manager? %>
+              <p class="px-3 mt-5 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Finance</p>
+
+              <%= nav_link "Daily Cash Report", payments_daily_report_path %>
+            <% end %>
+
             <%# ---- Section: Administration — admin only ---- %>
             <% if current_user.admin? %>
               <p class="px-3 mt-5 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Administration</p>

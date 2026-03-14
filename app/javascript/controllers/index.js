@@ -18,3 +18,6 @@ application.register("booking-form", BookingFormController)
 
 import AvailabilityCalendarController from "./availability_calendar_controller"
 application.register("availability-calendar", AvailabilityCalendarController)
+
+import ModalController from "./modal_controller"
+application.register("modal", ModalController)

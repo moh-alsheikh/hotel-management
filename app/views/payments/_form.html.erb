@@ -1,0 +1,88 @@
+<%# Payment form partial — used inside a Turbo Frame on the booking show page %>
+<%= form_with(
+      model: [booking, payment],
+      id: "payment_form",
+      data: {
+        turbo_frame: "payments_section",
+        action: "turbo:submit-end->modal#closeOnSuccess"
+      }
+    ) do |f| %>
+
+  <% if payment.errors.any? %>
+    <div class="mb-4 rounded-md bg-red-50 p-4">
+      <p class="text-sm font-medium text-red-800">
+        <%= pluralize(payment.errors.count, "error") %> prevented this payment from being saved:
+      </p>
+      <ul class="mt-2 list-disc pl-5 text-sm text-red-700">
+        <% payment.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <%# Amount %>
+    <div>
+      <%= f.label :amount, class: "block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1" %>
+      <div class="relative">
+        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500 text-sm">$</span>
+        <%= f.number_field :amount,
+              step: "0.01",
+              min: "0.01",
+              placeholder: "0.00",
+              required: true,
+              class: "block w-full rounded-md border border-gray-300 pl-7 py-1.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+      </div>
+    </div>
+
+    <%# Payment Method %>
+    <div>
+      <%= f.label :payment_method, class: "block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1" %>
+      <%= f.select :payment_method,
+            Payment.payment_methods.keys.map { |m| [m.humanize.gsub('_', ' '), m] },
+            { prompt: "Select method" },
+            required: true,
+            class: "block w-full rounded-md border border-gray-300 py-1.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+    </div>
+
+    <%# Payment Date %>
+    <div>
+      <%= f.label :payment_date, class: "block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1" %>
+      <%= f.datetime_local_field :payment_date,
+            value: (payment.payment_date || Time.current).strftime("%Y-%m-%dT%H:%M"),
+            class: "block w-full rounded-md border border-gray-300 py-1.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+    </div>
+
+    <%# Status %>
+    <div>
+      <%= f.label :status, class: "block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1" %>
+      <%= f.select :status,
+            Payment.statuses.keys.map { |s| [s.humanize, s] },
+            { selected: payment.status || 'completed' },
+            required: true,
+            class: "block w-full rounded-md border border-gray-300 py-1.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+    </div>
+
+    <%# Notes — full width %>
+    <div class="sm:col-span-2">
+      <%= f.label :notes, class: "block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1" %>
+      <%= f.text_area :notes,
+            rows: 2,
+            placeholder: "Optional notes…",
+            class: "block w-full rounded-md border border-gray-300 py-1.5 px-3 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+    </div>
+  </div>
+
+  <div class="mt-4 flex justify-end gap-3">
+    <% if local_assigns[:modal] %>
+      <button type="button"
+              class="rounded-md px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+              data-action="click->modal#close">
+        Cancel
+      </button>
+    <% end %>
+    <%= f.submit "Record Payment",
+          class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>
+  </div>
+<% end %>

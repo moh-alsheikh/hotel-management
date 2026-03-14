@@ -10,6 +10,25 @@
 } %>
 
 <div class="px-4 sm:px-6 lg:px-8 py-8 max-w-4xl mx-auto">
+  <%# Flash messages (target for Turbo Stream updates) %>
+  <div id="flash_messages" class="mb-4">
+    <% if flash[:warning].present? %>
+      <div class="rounded-md bg-yellow-50 p-4">
+        <p class="text-sm text-yellow-800"><%= flash[:warning] %></p>
+      </div>
+    <% end %>
+    <% if flash[:alert].present? %>
+      <div class="rounded-md bg-red-50 p-4">
+        <p class="text-sm text-red-800"><%= flash[:alert] %></p>
+      </div>
+    <% end %>
+    <% if flash[:notice].present? %>
+      <div class="rounded-md bg-green-50 p-4">
+        <p class="text-sm text-green-800"><%= flash[:notice] %></p>
+      </div>
+    <% end %>
+  </div>
+
   <%# Header %>
   <div class="sm:flex sm:items-start sm:justify-between mb-6">
     <div>
@@ -156,7 +175,7 @@
   </div>
 
   <%# Room info %>
-  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-base font-semibold text-gray-900">Room</h2>
       <%= link_to "View Room", room_path(@booking.room), class: "text-sm text-indigo-600 hover:text-indigo-800 font-medium" %>
@@ -180,4 +199,7 @@
       </div>
     </dl>
   </div>
+
+  <%# Payments section — Turbo Frame for live balance/history updates %>
+  <%= render "bookings/payments_section", booking: @booking %>
 </div>
