@@ -24,11 +24,7 @@ export default class extends Controller {
 
   applyFilter() {
     this.roomTargets.forEach(room => {
-      if (this.filterValue === "all" || room.dataset.status === this.filterValue) {
-        room.classList.remove("hidden")
-      } else {
-        room.classList.add("hidden")
-      }
+      room.hidden = !(this.filterValue === "all" || room.dataset.status === this.filterValue)
     })
   }
 }

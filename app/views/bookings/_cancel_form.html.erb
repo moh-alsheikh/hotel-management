@@ -1,0 +1,16 @@
+<div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-5">
+  <h3 class="text-sm font-semibold text-red-800 mb-3">Cancel this booking</h3>
+  <%= form_with url: cancel_booking_path(booking), method: :patch, class: "space-y-3" do |f| %>
+    <div>
+      <%= label_tag :cancellation_reason, "Reason for cancellation", class: "block text-sm font-medium text-red-700" %>
+      <%= text_area_tag :cancellation_reason, nil, rows: 3, required: true,
+            placeholder: "Please provide a reason for cancellation...",
+            class: "mt-1 block w-full rounded-md border-red-300 shadow-sm focus:border-red-500 focus:ring-red-500 sm:text-sm" %>
+    </div>
+    <div class="flex items-center gap-3">
+      <%= submit_tag "Confirm Cancellation",
+            class: "rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer",
+            data: { disable_with: "Cancelling..." } %>
+    </div>
+  <% end %>
+</div>

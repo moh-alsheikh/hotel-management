@@ -45,12 +45,16 @@ class Room < ApplicationRecord
   # Scopes
   # ---------------------------------------------------------------------------
 
-  # Returns rooms that have no confirmed or checked_in bookings overlapping
-  # the given check_in..check_out date range.
+  # Returns rooms that have no pending, confirmed, or checked_in bookings
+  # overlapping the given check_in..check_out date range.
+  #
+  # Includes `pending` so that rooms held by unconfirmed bookings are hidden
+  # from availability results during the window between booking creation and
+  # payment confirmation, preventing double-reservations.
   scope :available_for, ->(check_in, check_out) {
     where.not(
       id: joins(:bookings)
-            .where(bookings: { status: %w[confirmed checked_in] })
+            .where(bookings: { status: %w[pending confirmed checked_in] })
             .where('bookings.check_in < ? AND bookings.check_out > ?', check_out, check_in)
             .select('rooms.id')
     )

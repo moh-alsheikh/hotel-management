@@ -10,12 +10,11 @@ class ApplicationController < ActionController::Base
   # Require authentication for every action in the application.
   before_action :authenticate_user!
 
-  # Ensure every non-index action calls `authorize` (Pundit guard).
-  # Skip for Devise controllers which manage their own auth flow.
-  after_action :verify_authorized, except: :index, unless: :devise_controller?
-
-  # Ensure every index action calls `policy_scope` (Pundit guard).
-  after_action :verify_policy_scoped, only: :index, unless: :devise_controller?
+  # Pundit guards — avoid `only:/except:` options on inherited callbacks.
+  # Rails 7.1 raises at load time if a listed action doesn't exist on a
+  # subclass (e.g. Devise controllers). Use runtime `unless:` guards instead.
+  after_action :verify_authorized,    unless: :skip_verify_authorized?
+  after_action :verify_policy_scoped, unless: :skip_policy_scope_check?
 
   # ---------------------------------------------------------------------------
   # Error handling
@@ -29,6 +28,14 @@ class ApplicationController < ActionController::Base
 
   private
 
+  def skip_verify_authorized?
+    devise_controller? || action_name == 'index'
+  end
+
+  def skip_policy_scope_check?
+    devise_controller? || action_name != 'index'
+  end
+
   # Returns the hotel associated with the currently signed-in user.
   def current_hotel
     current_user&.hotel
@@ -39,9 +46,17 @@ class ApplicationController < ActionController::Base
     current_user
   end
 
-  # Redirect back (or to root) with a flash alert when authorisation fails.
+  # Redirect guests to availability after sign-in; everyone else to the dashboard.
+  def after_sign_in_path_for(resource)
+    resource.guest? ? availability_path : root_path
+  end
+
+  # Redirect back with a flash alert when authorisation fails.
+  # Guests fall back to availability (not root) to avoid a redirect loop
+  # since the dashboard is staff-only.
   def handle_not_authorized
     flash[:alert] = 'You are not authorized to perform this action.'
-    redirect_back(fallback_location: root_path)
+    fallback = current_user&.guest? ? availability_path : root_path
+    redirect_back(fallback_location: fallback)
   end
 end

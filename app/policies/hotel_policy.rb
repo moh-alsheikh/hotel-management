@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 class HotelPolicy < ApplicationPolicy
-  # Only admins may list or view hotel records.
+  # Admins and managers may list and view hotel records.
   def index?
-    admin?
+    admin? || manager?
   end
 
   def show?
-    admin?
+    admin? || manager?
   end
 
   # Only admins may create, modify, or remove hotel records.
@@ -25,7 +25,7 @@ class HotelPolicy < ApplicationPolicy
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      if user.admin?
+      if user.admin? || user.manager?
         scope.all
       else
         scope.where(id: user.hotel_id)

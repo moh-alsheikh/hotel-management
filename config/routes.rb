@@ -10,10 +10,19 @@ Rails.application.routes.draw do
       patch :check_in
       patch :check_out
       patch :cancel
+      patch :no_show
+      get   :statement
+    end
+
+    resources :payments, only: [:create] do
+      member { get :receipt }
     end
   end
 
   resources :guests
+
+  get '/availability', to: 'availability#index', as: :availability
+  get '/arrivals',     to: 'arrivals#index',     as: :arrivals
 
   resources :rooms do
     collection { get :grid }
@@ -22,10 +31,16 @@ Rails.application.routes.draw do
     end
   end
 
+  # Staff role management — admin only
+  resources :staff, only: [:index, :new, :create, :edit, :update]
+
   namespace :admin do
     resources :hotels
     resources :users
   end
+
+  # Payments — daily report (admin/manager only)
+  get '/payments/daily_report', to: 'payments#daily_report', as: :payments_daily_report
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

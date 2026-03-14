@@ -1,0 +1,94 @@
+<%# Outer wrapper owns the modal controller so the button and overlay share the same scope %>
+<div data-controller="modal" data-action="keydown@window->modal#closeOnEsc">
+
+  <%# Payments section inside Turbo Frame %>
+  <%= turbo_frame_tag "payments_section" do %>
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mt-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-semibold text-gray-900">Payments</h2>
+
+        <div class="flex items-center gap-2">
+          <%# Download full booking statement %>
+          <%= link_to statement_booking_path(booking),
+                class: "inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50",
+                title: "Download full payment statement",
+                data: { turbo: false } do %>
+            <svg class="h-4 w-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+            Statement
+          <% end %>
+
+          <% if policy(Payment.new).create? %>
+            <button type="button"
+                    class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none"
+                    data-action="click->modal#open">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              Record Payment
+            </button>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Balance summary %>
+      <%= render "bookings/balance_summary", booking: booking %>
+
+      <%# Payment history table %>
+      <% if booking.payments.any? %>
+        <div class="mt-4 overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead>
+              <tr class="bg-gray-50">
+                <th class="py-2 pl-4 pr-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Date</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Amount</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Method</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Status</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Received By</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Notes</th>
+                <th class="px-3 py-2"></th>
+              </tr>
+            </thead>
+            <tbody id="payments_history_body" class="divide-y divide-gray-100 bg-white">
+              <%= render partial: "payments/payment_row", collection: booking.payments.recent, as: :payment, locals: { booking: booking } %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p id="payments_history_body" class="mt-4 text-sm text-gray-500">No payments recorded yet.</p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# Modal overlay — hidden by default, shown by modal controller %>
+  <% if policy(Payment.new).create? %>
+    <div data-modal-target="overlay"
+         class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+         data-action="click->modal#closeOnBackdrop">
+
+      <div class="w-full max-w-lg rounded-xl bg-white shadow-xl"
+           data-modal-target="panel"
+           tabindex="-1">
+
+        <%# Header %>
+        <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+          <h2 class="text-base font-semibold text-gray-900">Record Payment</h2>
+          <button type="button"
+                  class="rounded-md p-1 text-gray-400 hover:text-gray-600 focus:outline-none"
+                  data-action="click->modal#close">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <%# Body %>
+        <div class="px-6 py-5">
+          <%= render "payments/form", booking: booking, payment: Payment.new, modal: true %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+</div>

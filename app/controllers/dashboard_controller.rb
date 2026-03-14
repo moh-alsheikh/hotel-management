@@ -14,7 +14,8 @@ class DashboardController < ApplicationController
       today_departures: @hotel&.bookings&.today_departures&.count || 0,
       occupancy_rate:   @hotel&.current_occupancy_rate || 0.0
     }
-    @recent_bookings = policy_scope(Booking).recent.limit(10).includes(:guest, :room)
-    @today_arrivals  = policy_scope(Booking).today_arrivals.includes(:guest, :room)
+    @recent_bookings    = policy_scope(Booking).recent.limit(10).includes(:guest, :room)
+    @today_arrivals     = policy_scope(Booking).today_arrivals.includes(:guest, :room)
+    @today_departures   = policy_scope(Booking).today_departures.includes(:guest, :room)
   end
 end

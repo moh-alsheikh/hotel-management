@@ -4,8 +4,8 @@ class RoomsController < ApplicationController
   include HotelScoped
   before_action :set_room, only: [:show, :edit, :update, :destroy, :update_status]
 
-  after_action :verify_authorized,     except: [:index, :grid]
-  after_action :verify_policy_scoped,  only:   [:index, :grid]
+  after_action :verify_authorized,    unless: -> { action_name.in?(%w[index grid]) }
+  after_action :verify_policy_scoped, unless: -> { !action_name.in?(%w[index grid]) }
 
   def index
     @rooms = policy_scope(Room).where(hotel: current_hotel).includes(:bookings).order(:floor, :number)
@@ -62,6 +62,18 @@ class RoomsController < ApplicationController
   def update_status
     authorize @room, :update_status?
     new_status = params[:status]
+
+    # 'occupied' is a system-only status set automatically via the check-in flow
+    # (BookingsController#check_in). No user role may set it manually.
+    if new_status == "occupied"
+      return redirect_to rooms_path, alert: "Room status cannot be set to occupied manually. Use the check-in flow."
+    end
+
+    # Housekeeping may not update rooms that are currently occupied.
+    if current_user.housekeeping? && @room.status_occupied?
+      return redirect_to rooms_path, alert: "Occupied rooms cannot be updated by housekeeping."
+    end
+
     if Room.statuses.key?(new_status) && @room.update(status: new_status)
       respond_to do |format|
         format.html { redirect_to rooms_path, notice: "Room #{@room.number} status updated to #{new_status}." }

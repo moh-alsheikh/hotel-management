@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_14_225353) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -26,6 +26,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
     t.bigint "hotel_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "cancellation_reason"
+    t.boolean "deposit_required", default: false, null: false
+    t.decimal "deposit_amount", precision: 10, scale: 2
+    t.decimal "total_amount", precision: 10, scale: 2
     t.index ["check_in", "check_out"], name: "index_bookings_on_check_in_and_check_out"
     t.index ["guest_id"], name: "index_bookings_on_guest_id"
     t.index ["hotel_id", "status"], name: "index_bookings_on_hotel_id_and_status"
@@ -35,6 +39,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
     t.index ["status"], name: "index_bookings_on_status"
     t.check_constraint "check_out > check_in", name: "check_checkout_after_checkin"
     t.check_constraint "guests_count > 0", name: "check_guests_count_positive"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'confirmed'::character varying, 'checked_in'::character varying, 'checked_out'::character varying, 'cancelled'::character varying, 'no_show'::character varying]::text[])", name: "check_booking_status_valid"
   end
 
   create_table "guests", force: :cascade do |t|
@@ -58,7 +63,28 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
     t.string "timezone", default: "UTC", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "min_stay_nights", default: 1, null: false
+    t.string "check_in_time", default: "14:00", null: false
+    t.string "check_out_time", default: "11:00", null: false
     t.index ["email"], name: "index_hotels_on_email", unique: true
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "booking_id", null: false
+    t.bigint "received_by_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "payment_method", null: false
+    t.datetime "payment_date", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.text "notes"
+    t.string "status", default: "completed", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id", "payment_date"], name: "index_payments_on_booking_id_and_payment_date"
+    t.index ["booking_id"], name: "index_payments_on_booking_id"
+    t.index ["payment_date"], name: "index_payments_on_payment_date"
+    t.index ["received_by_id"], name: "index_payments_on_received_by_id"
+    t.index ["status"], name: "index_payments_on_status"
+    t.check_constraint "amount > 0::numeric", name: "check_payment_amount_positive"
   end
 
   create_table "rooms", force: :cascade do |t|
@@ -106,11 +132,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_10_000005) do
     t.index ["hotel_id"], name: "index_users_on_hotel_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
+    t.check_constraint "role::text = ANY (ARRAY['admin'::text, 'manager'::text, 'receptionist'::text, 'housekeeping'::text, 'guest'::text])", name: "check_user_role_valid"
   end
 
   add_foreign_key "bookings", "guests"
   add_foreign_key "bookings", "hotels"
   add_foreign_key "bookings", "rooms"
+  add_foreign_key "payments", "bookings"
+  add_foreign_key "payments", "users", column: "received_by_id"
   add_foreign_key "rooms", "hotels"
   add_foreign_key "users", "hotels"
 end

@@ -1,22 +1,23 @@
 # frozen_string_literal: true
 
 class RoomPolicy < ApplicationPolicy
-  # Admin, receptionist, and housekeeping can view room listings.
+  # Admin, manager, receptionist, and housekeeping can view room listings.
   def index?
-    admin? || receptionist? || housekeeping?
+    admin? || manager? || receptionist? || housekeeping?
   end
 
   def show?
-    admin? || receptionist? || housekeeping?
+    admin? || manager? || receptionist? || housekeeping?
   end
 
-  # Only admins may create, update, or destroy rooms.
+  # Admins and managers may create, update, or destroy rooms.
+  # Receptionists and housekeeping are read-only for room records.
   def create?
-    admin?
+    admin? || manager?
   end
 
   def update?
-    admin?
+    admin? || manager?
   end
 
   def destroy?
@@ -24,14 +25,14 @@ class RoomPolicy < ApplicationPolicy
   end
 
   # Updating a room's housekeeping/availability status is allowed for
-  # admin, receptionist, and housekeeping staff.
+  # admin, manager, receptionist, and housekeeping staff.
   def update_status?
-    admin? || receptionist? || housekeeping?
+    admin? || manager? || receptionist? || housekeeping?
   end
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      if user.admin?
+      if user.admin? || user.manager?
         scope.all
       else
         scope.where(hotel_id: user.hotel_id)

@@ -119,6 +119,18 @@ admin = User.find_or_create_by!(email: 'admin@hotel.com') do |u|
 end
 puts "   Admin:        #{admin.email}"
 
+# Manager — oversees day-to-day operations, manages bookings and rooms,
+# views reports. Cannot change hotel-level settings (admin only).
+manager = User.find_or_create_by!(email: 'manager@hotel.com') do |u|
+  u.first_name = 'Operations'
+  u.last_name  = 'Manager'
+  u.password   = 'Password123!'
+  u.role       = 'manager'
+  u.hotel      = hotel
+  u.active     = true
+end
+puts "   Manager:      #{manager.email}"
+
 receptionist = User.find_or_create_by!(email: 'reception@hotel.com') do |u|
   u.first_name = 'Front'
   u.last_name  = 'Desk'
@@ -138,6 +150,19 @@ housekeeping = User.find_or_create_by!(email: 'housekeeping@hotel.com') do |u|
   u.active     = true
 end
 puts "   Housekeeping: #{housekeeping.email}"
+
+# Guest user account — allows a guest to log in and check room availability.
+# This is a User (login account) separate from a Guest profile (CRM record).
+# Confirmation emails are sent to the Guest profile's email, not this login email.
+guest_user = User.find_or_create_by!(email: 'guest@hotel.com') do |u|
+  u.first_name = 'James'
+  u.last_name  = 'Morrison'
+  u.password   = 'Password123!'
+  u.role       = 'guest'
+  u.hotel      = hotel
+  u.active     = true
+end
+puts "   Guest user:   #{guest_user.email}"
 
 # -----------------------------------------------------------------------------
 # 4. Guests

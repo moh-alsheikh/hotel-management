@@ -4,7 +4,7 @@ require 'rails_helper'
 
 RSpec.describe 'Bookings', type: :request do
   let(:hotel)       { create(:hotel) }
-  let(:room)        { create(:room, hotel: hotel, price_per_night: 200.00) }
+  let(:room)        { create(:room, :double, hotel: hotel, price_per_night: 200.00) }
   let(:guest)       { create(:guest) }
 
   # ---------------------------------------------------------------------------
@@ -191,6 +191,18 @@ RSpec.describe 'Bookings', type: :request do
       expect(response).to redirect_to(booking_path(booking))
     end
 
+    it 'enqueues a checkout_confirmation email to the guest' do
+      expect {
+        patch check_out_booking_path(booking)
+      }.to have_enqueued_mail(BookingMailer, :checkout_confirmation)
+    end
+
+    it 'enqueues the checkout_confirmation email with the correct booking' do
+      expect {
+        patch check_out_booking_path(booking)
+      }.to have_enqueued_mail(BookingMailer, :checkout_confirmation).with(booking)
+    end
+
     context 'when the booking is not in checked_in status' do
       before { booking.update_columns(status: 'confirmed') }
 
@@ -202,6 +214,12 @@ RSpec.describe 'Bookings', type: :request do
       it 'sets a flash alert' do
         patch check_out_booking_path(booking)
         expect(flash[:alert]).to be_present
+      end
+
+      it 'does not enqueue a checkout_confirmation email' do
+        expect {
+          patch check_out_booking_path(booking)
+        }.not_to have_enqueued_mail(BookingMailer, :checkout_confirmation)
       end
     end
   end
@@ -224,14 +242,14 @@ RSpec.describe 'Bookings', type: :request do
     before { sign_in user }
 
     it 'transitions the booking status to cancelled' do
-      patch cancel_booking_path(booking)
+      patch cancel_booking_path(booking), params: { cancellation_reason: 'Guest requested cancellation' }
       expect(booking.reload.status).to eq('cancelled')
     end
 
     it 'redirects to the booking with a notice' do
-      patch cancel_booking_path(booking)
+      patch cancel_booking_path(booking), params: { cancellation_reason: 'Guest requested cancellation' }
       expect(response).to redirect_to(booking_path(booking))
-      expect(flash[:notice]).to eq('Booking cancelled.')
+      expect(flash[:notice]).to eq('Booking has been cancelled.')
     end
 
     context 'when the room is occupied at the time of cancellation' do
@@ -253,7 +271,7 @@ RSpec.describe 'Bookings', type: :request do
       end
 
       it 'sets the room back to available when the room was occupied' do
-        patch cancel_booking_path(occupied_booking)
+        patch cancel_booking_path(occupied_booking), params: { cancellation_reason: 'Guest requested cancellation' }
         expect(occupied_room.reload.status).to eq('available')
       end
     end

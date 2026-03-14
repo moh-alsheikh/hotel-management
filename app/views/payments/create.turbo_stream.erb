@@ -1,0 +1,27 @@
+<%# After successful payment creation: update balance, prepend row, close modal, reset form %>
+
+<%# 1. Replace the balance summary frame with updated figures %>
+<%= turbo_stream.replace "balance_summary" do %>
+  <%= render "bookings/balance_summary", booking: @booking %>
+<% end %>
+
+<%# 2. Prepend the new payment row to the history table body %>
+<%= turbo_stream.prepend "payments_history_body" do %>
+  <%= render "payments/payment_row", payment: @payment, booking: @booking %>
+<% end %>
+
+<%# 3. Reset the payment form with a fresh Payment object %>
+<%= turbo_stream.replace "payment_form" do %>
+  <%= render "payments/form", booking: @booking, payment: Payment.new, modal: true %>
+<% end %>
+
+<%# 4. Show flash notice for overpayment warning %>
+<% if flash[:warning].present? %>
+  <%= turbo_stream.replace "flash_messages" do %>
+    <div id="flash_messages" class="mb-4">
+      <div class="rounded-md bg-yellow-50 p-4">
+        <p class="text-sm text-yellow-800"><%= flash[:warning] %></p>
+      </div>
+    </div>
+  <% end %>
+<% end %>

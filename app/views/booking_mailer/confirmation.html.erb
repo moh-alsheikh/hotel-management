@@ -1,0 +1,268 @@
+<%# Booking confirmation email — inline CSS required for email client compatibility %>
+<%# Tested layout: table-based, single-column, max-width 600px                      %>
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0"
+       style="background-color: #F9FAFB; font-family: Arial, Helvetica, sans-serif;">
+  <tr>
+    <td align="center" style="padding: 32px 16px;">
+
+      <%# ── Outer card ──────────────────────────────────────────────────────── %>
+      <table width="600" cellpadding="0" cellspacing="0" border="0"
+             style="max-width: 600px; width: 100%; background-color: #FFFFFF;
+                    border-radius: 8px; overflow: hidden;
+                    box-shadow: 0 1px 4px rgba(0,0,0,0.08);">
+
+        <%# ── Header ──────────────────────────────────────────────────────── %>
+        <tr>
+          <td style="background-color: #F59E0B; padding: 32px 40px; text-align: center;">
+            <p style="margin: 0 0 4px 0; font-size: 13px; color: #78350F;
+                      letter-spacing: 2px; text-transform: uppercase; font-weight: bold;">
+              <%= @hotel.name %>
+            </p>
+            <h1 style="margin: 0; font-size: 26px; font-weight: bold; color: #FFFFFF;">
+              Booking Confirmed
+            </h1>
+            <p style="margin: 8px 0 0 0; font-size: 14px; color: #FEF3C7;">
+              Your reservation is secured. We look forward to welcoming you.
+            </p>
+          </td>
+        </tr>
+
+        <%# ── Greeting ────────────────────────────────────────────────────── %>
+        <tr>
+          <td style="padding: 32px 40px 0 40px;">
+            <p style="margin: 0; font-size: 15px; color: #374151; line-height: 1.6;">
+              Dear <%= @guest.full_name %>,
+            </p>
+            <p style="margin: 12px 0 0 0; font-size: 15px; color: #374151; line-height: 1.6;">
+              Thank you for choosing <strong><%= @hotel.name %></strong>. Your booking has been
+              confirmed and the details are listed below.
+            </p>
+          </td>
+        </tr>
+
+        <%# ── Booking reference ───────────────────────────────────────────── %>
+        <tr>
+          <td style="padding: 28px 40px 0 40px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="background-color: #FFFBEB; border: 1px solid #FDE68A;
+                          border-radius: 6px; overflow: hidden;">
+              <tr>
+                <td style="padding: 16px 20px; border-bottom: 1px solid #FDE68A;">
+                  <p style="margin: 0; font-size: 11px; font-weight: bold; color: #92400E;
+                            letter-spacing: 1.5px; text-transform: uppercase;">
+                    Booking Reference
+                  </p>
+                  <p style="margin: 4px 0 0 0; font-size: 22px; font-weight: bold;
+                            color: #1F2937; letter-spacing: 1px;">
+                    #<%= @booking.id %>
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 20px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+
+                    <%# Row: Check-in / Check-out %>
+                    <tr>
+                      <td style="padding: 6px 0; width: 50%; vertical-align: top;">
+                        <p style="margin: 0; font-size: 11px; font-weight: bold; color: #6B7280;
+                                  letter-spacing: 1px; text-transform: uppercase;">
+                          Check-in
+                        </p>
+                        <p style="margin: 3px 0 0 0; font-size: 15px; color: #1F2937; font-weight: bold;">
+                          <%= @booking.check_in.strftime('%A, %B %d, %Y') %>
+                        </p>
+                        <% if @hotel.check_in_time.present? %>
+                          <p style="margin: 2px 0 0 0; font-size: 13px; color: #6B7280;">
+                            From <%= @hotel.check_in_time %>
+                          </p>
+                        <% end %>
+                      </td>
+                      <td style="padding: 6px 0; width: 50%; vertical-align: top;">
+                        <p style="margin: 0; font-size: 11px; font-weight: bold; color: #6B7280;
+                                  letter-spacing: 1px; text-transform: uppercase;">
+                          Check-out
+                        </p>
+                        <p style="margin: 3px 0 0 0; font-size: 15px; color: #1F2937; font-weight: bold;">
+                          <%= @booking.check_out.strftime('%A, %B %d, %Y') %>
+                        </p>
+                        <% if @hotel.check_out_time.present? %>
+                          <p style="margin: 2px 0 0 0; font-size: 13px; color: #6B7280;">
+                            By <%= @hotel.check_out_time %>
+                          </p>
+                        <% end %>
+                      </td>
+                    </tr>
+
+                    <%# Divider %>
+                    <tr>
+                      <td colspan="2" style="padding: 10px 0;">
+                        <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 0;">
+                      </td>
+                    </tr>
+
+                    <%# Row: Duration / Guests %>
+                    <tr>
+                      <td style="padding: 6px 0; vertical-align: top;">
+                        <p style="margin: 0; font-size: 11px; font-weight: bold; color: #6B7280;
+                                  letter-spacing: 1px; text-transform: uppercase;">
+                          Duration
+                        </p>
+                        <p style="margin: 3px 0 0 0; font-size: 15px; color: #1F2937; font-weight: bold;">
+                          <%= @booking.nights %> <%= 'night'.pluralize(@booking.nights) %>
+                        </p>
+                      </td>
+                      <td style="padding: 6px 0; vertical-align: top;">
+                        <p style="margin: 0; font-size: 11px; font-weight: bold; color: #6B7280;
+                                  letter-spacing: 1px; text-transform: uppercase;">
+                          Guests
+                        </p>
+                        <p style="margin: 3px 0 0 0; font-size: 15px; color: #1F2937; font-weight: bold;">
+                          <%= @booking.guests_count %> <%= 'guest'.pluralize(@booking.guests_count) %>
+                        </p>
+                      </td>
+                    </tr>
+
+                    <%# Divider %>
+                    <tr>
+                      <td colspan="2" style="padding: 10px 0;">
+                        <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 0;">
+                      </td>
+                    </tr>
+
+                    <%# Row: Room %>
+                    <tr>
+                      <td colspan="2" style="padding: 6px 0;">
+                        <p style="margin: 0; font-size: 11px; font-weight: bold; color: #6B7280;
+                                  letter-spacing: 1px; text-transform: uppercase;">
+                          Room
+                        </p>
+                        <p style="margin: 3px 0 0 0; font-size: 15px; color: #1F2937; font-weight: bold;">
+                          <%= @room.display_name %>
+                        </p>
+                        <p style="margin: 2px 0 0 0; font-size: 13px; color: #6B7280;">
+                          Room <%= @room.number %> &mdash; <%= @room.room_type.to_s.humanize %>
+                        </p>
+                      </td>
+                    </tr>
+
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <%# ── Financial summary ───────────────────────────────────────────── %>
+        <tr>
+          <td style="padding: 28px 40px 0 40px;">
+            <p style="margin: 0 0 12px 0; font-size: 13px; font-weight: bold; color: #6B7280;
+                      letter-spacing: 1.5px; text-transform: uppercase; border-bottom: 1px solid #E5E7EB;
+                      padding-bottom: 8px;">
+              Price Summary
+            </p>
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="padding: 5px 0; font-size: 14px; color: #6B7280;">
+                  Rate per night
+                </td>
+                <td style="padding: 5px 0; font-size: 14px; color: #374151; text-align: right;">
+                  $<%= number_with_precision(@room.price_per_night, precision: 2, delimiter: ',') %>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 5px 0; font-size: 14px; color: #6B7280;">
+                  <%= @booking.nights %> <%= 'night'.pluralize(@booking.nights) %>
+                </td>
+                <td style="padding: 5px 0; font-size: 14px; color: #374151; text-align: right;">
+                  &times; <%= @booking.nights %>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding: 8px 0 4px 0;">
+                  <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 0;">
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; font-size: 16px; font-weight: bold; color: #1F2937;">
+                  Total
+                </td>
+                <td style="padding: 6px 0; font-size: 18px; font-weight: bold;
+                           color: #D97706; text-align: right;">
+                  $<%= number_with_precision(@booking.total_price, precision: 2, delimiter: ',') %>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <%# ── Deposit notice (conditional) ───────────────────────────────── %>
+        <% if @booking.deposit_required? %>
+          <tr>
+            <td style="padding: 24px 40px 0 40px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="background-color: #FEF3C7; border: 1px solid #F59E0B;
+                            border-radius: 6px;">
+                <tr>
+                  <td style="padding: 16px 20px;">
+                    <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: bold;
+                              color: #92400E; letter-spacing: 0.5px;">
+                      Deposit Required
+                    </p>
+                    <p style="margin: 0; font-size: 14px; color: #78350F; line-height: 1.5;">
+                      A 50% deposit of
+                      <strong>$<%= number_with_precision(@booking.deposit_amount, precision: 2, delimiter: ',') %></strong>
+                      is required to secure your reservation. Our team will contact you with
+                      payment instructions.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        <% end %>
+
+        <%# ── Special requests (conditional) ─────────────────────────────── %>
+        <% if @booking.special_requests.present? %>
+          <tr>
+            <td style="padding: 24px 40px 0 40px;">
+              <p style="margin: 0 0 8px 0; font-size: 13px; font-weight: bold; color: #6B7280;
+                        letter-spacing: 1.5px; text-transform: uppercase;">
+                Special Requests
+              </p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="background-color: #F3F4F6; border-radius: 6px;">
+                <tr>
+                  <td style="padding: 14px 18px; font-size: 14px; color: #374151;
+                             line-height: 1.6; font-style: italic;">
+                    &ldquo;<%= @booking.special_requests %>&rdquo;
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        <% end %>
+
+        <%# ── Footer ──────────────────────────────────────────────────────── %>
+        <tr>
+          <td style="padding: 36px 40px 32px 40px;">
+            <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 0 0 24px 0;">
+            <p style="margin: 0 0 4px 0; font-size: 14px; color: #374151; line-height: 1.6;">
+              If you have any questions about your reservation, please don't hesitate
+              to contact us.
+            </p>
+            <p style="margin: 16px 0 0 0; font-size: 13px; color: #9CA3AF;">
+              <strong style="color: #374151;"><%= @hotel.name %></strong><br>
+              This is a transactional email confirming your booking. You are receiving
+              this because you made a reservation at <%= @hotel.name %>.
+            </p>
+          </td>
+        </tr>
+
+      </table>
+      <%# End outer card %>
+
+    </td>
+  </tr>
+</table>

@@ -125,9 +125,10 @@
 </div>
 
 <%# ================================================================== %>
-<%# TWO-COLUMN: Today's Arrivals + Recent Bookings %>
+<%# THREE-COLUMN: Today's Arrivals + Today's Departures + Recent Bookings (staff only) %>
 <%# ================================================================== %>
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+<% unless current_user.housekeeping? %>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
   <%# ---------------------------------------------------------------- %>
   <%# TODAY'S ARRIVALS TABLE %>
@@ -168,7 +169,7 @@
                   <%= booking.room&.number || "—" %>
                 </td>
                 <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
-                  <%= booking.check_out_date&.strftime("%-d %b") || "—" %>
+                  <%= booking.check_out&.strftime("%-d %b") || "—" %>
                 </td>
                 <td class="px-4 py-3">
                   <%= booking_status_badge(booking.status) %>
@@ -184,6 +185,75 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
         <p class="text-sm text-slate-400">No arrivals scheduled for today.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <%# ---------------------------------------------------------------- %>
+  <%# TODAY'S DEPARTURES TABLE %>
+  <%# ---------------------------------------------------------------- %>
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-700">Today's Departures</h2>
+      <span class="px-2 py-0.5 text-xs font-semibold bg-rose-100 text-rose-800 rounded-full">
+        <%= @today_departures.size %>
+      </span>
+    </div>
+
+    <% if @today_departures.any? %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-100">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Guest</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Room</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Check-in</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            <% @today_departures.each do |booking| %>
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center text-xs font-semibold text-slate-600 shrink-0">
+                      <%= booking.guest&.full_name&.first&.upcase || "?" %>
+                    </div>
+                    <span class="font-medium text-slate-800 truncate max-w-[100px]">
+                      <%= booking.guest&.full_name || "Unknown" %>
+                    </span>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-slate-600">
+                  <%= booking.room&.number || "—" %>
+                </td>
+                <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
+                  <%= booking.check_in&.strftime("%-d %b") || "—" %>
+                </td>
+                <td class="px-4 py-3">
+                  <%= booking_status_badge(booking.status) %>
+                </td>
+                <td class="px-4 py-3">
+                  <% if policy(booking).check_out? && booking.status_checked_in? %>
+                    <%= button_to "Check Out",
+                          check_out_booking_path(booking),
+                          method: :patch,
+                          form: { data: { turbo_frame: "_top" } },
+                          class: "rounded-md bg-yellow-600 px-2 py-1 text-xs font-semibold text-white hover:bg-yellow-500 cursor-pointer" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="px-5 py-10 text-center">
+        <svg class="w-10 h-10 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" />
+        </svg>
+        <p class="text-sm text-slate-400">No departures scheduled for today.</p>
       </div>
     <% end %>
   </div>
@@ -227,7 +297,7 @@
                   <%= booking.room&.number || "—" %>
                 </td>
                 <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
-                  <%= booking.check_in_date&.strftime("%-d %b %Y") || "—" %>
+                  <%= booking.check_in&.strftime("%-d %b %Y") || "—" %>
                 </td>
                 <td class="px-4 py-3">
                   <%= booking_status_badge(booking.status) %>
@@ -248,3 +318,4 @@
   </div>
 
 </div>
+<% end %>

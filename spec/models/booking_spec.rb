@@ -416,4 +416,292 @@ RSpec.describe Booking, type: :model do
       expect(described_class.active).not_to include(checked_out_booking)
     end
   end
+
+  # ---------------------------------------------------------------------------
+  # Validator: valid_status_transition — no_show transitions
+  # ---------------------------------------------------------------------------
+  # valid_status_transition only fires on persisted records where status has
+  # changed. Tests assign the new status directly then call valid? so the
+  # validator sees status_changed? == true without triggering a second
+  # persistence round-trip.
+  # ---------------------------------------------------------------------------
+  describe 'valid_status_transition — no_show' do
+    let(:hotel) { create(:hotel) }
+    let(:room)  { create(:room, hotel: hotel) }
+    let(:guest) { create(:guest) }
+
+    context 'when transitioning from confirmed to no_show' do
+      it 'is valid' do
+        booking = create(:booking,
+                         hotel:      hotel,
+                         room:       room,
+                         guest:      guest,
+                         status:     :confirmed,
+                         check_in:   Date.today + 5,
+                         check_out:  Date.today + 8)
+
+        booking.status = 'no_show'
+
+        expect(booking).to be_valid
+      end
+    end
+
+    context 'when transitioning from checked_in to no_show' do
+      it 'is invalid and adds an error on :status' do
+        booking = create(:booking,
+                         hotel:      hotel,
+                         room:       room,
+                         guest:      guest,
+                         status:     :checked_in,
+                         check_in:   Date.today - 1,
+                         check_out:  Date.today + 2)
+
+        booking.status = 'no_show'
+
+        expect(booking).not_to be_valid
+        expect(booking.errors[:status]).to include(
+          "cannot transition from 'checked_in' to 'no_show'"
+        )
+      end
+    end
+
+    context 'when transitioning from pending to no_show' do
+      it 'is invalid and adds an error on :status' do
+        booking = create(:booking,
+                         hotel:      hotel,
+                         room:       room,
+                         guest:      guest,
+                         status:     :pending,
+                         check_in:   Date.today + 5,
+                         check_out:  Date.today + 8)
+
+        booking.status = 'no_show'
+
+        expect(booking).not_to be_valid
+        expect(booking.errors[:status]).to include(
+          "cannot transition from 'pending' to 'no_show'"
+        )
+      end
+    end
+
+    context 'when transitioning from checked_out to no_show' do
+      it 'is invalid and adds an error on :status' do
+        booking = create(:booking,
+                         hotel:      hotel,
+                         room:       room,
+                         guest:      guest,
+                         status:     :checked_out,
+                         check_in:   Date.today - 5,
+                         check_out:  Date.today - 1)
+
+        booking.status = 'no_show'
+
+        expect(booking).not_to be_valid
+        expect(booking.errors[:status]).to include(
+          "cannot transition from 'checked_out' to 'no_show'"
+        )
+      end
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Validator: cancellation_policy
+  # ---------------------------------------------------------------------------
+  # cancellation_policy fires whenever status == 'cancelled', regardless of
+  # how the record reached that state. Using build with status: :cancelled
+  # isolates this validator without interference from valid_status_transition
+  # (which only fires on persisted records with status_changed?).
+  # ---------------------------------------------------------------------------
+  describe 'cancellation_policy' do
+    let(:hotel) { create(:hotel) }
+    let(:room)  { create(:room, hotel: hotel) }
+    let(:guest) { create(:guest) }
+
+    context 'when cancelling without a cancellation_reason' do
+      it 'is invalid and adds an error on :cancellation_reason' do
+        booking = create(:booking, hotel: hotel, room: room, guest: guest, status: :confirmed)
+        booking.assign_attributes(status: :cancelled, cancellation_reason: nil)
+
+        expect(booking).not_to be_valid
+        expect(booking.errors[:cancellation_reason]).to include(
+          'is required when cancelling a booking'
+        )
+      end
+    end
+
+    context 'when cancelling with a cancellation_reason present' do
+      it 'is valid' do
+        booking = create(:booking, hotel: hotel, room: room, guest: guest, status: :confirmed)
+        booking.assign_attributes(status: :cancelled, cancellation_reason: 'Guest requested cancellation')
+
+        expect(booking).to be_valid
+      end
+    end
+
+    context 'when status is not cancelled' do
+      it 'does not require a cancellation_reason' do
+        booking = build(:booking,
+                        hotel:               hotel,
+                        room:                room,
+                        guest:               guest,
+                        status:              :confirmed,
+                        cancellation_reason: nil)
+
+        expect(booking).to be_valid
+      end
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Validator: minimum_stay
+  # ---------------------------------------------------------------------------
+  describe 'minimum_stay' do
+    let(:guest) { create(:guest) }
+
+    context 'when hotel.min_stay_nights is 2' do
+      let(:hotel) { create(:hotel, min_stay_nights: 2) }
+      let(:room)  { create(:room, hotel: hotel) }
+
+      it 'is invalid when the stay is only 1 night and adds an error on :check_out' do
+        booking = build(:booking,
+                        hotel:      hotel,
+                        room:       room,
+                        guest:      guest,
+                        check_in:   Date.today + 5,
+                        check_out:  Date.today + 6)
+
+        expect(booking).not_to be_valid
+        expect(booking.errors[:check_out]).to include('must be at least 2 night(s)')
+      end
+
+      it 'is valid when the stay equals min_stay_nights (2 nights)' do
+        booking = build(:booking,
+                        hotel:      hotel,
+                        room:       room,
+                        guest:      guest,
+                        check_in:   Date.today + 5,
+                        check_out:  Date.today + 7)
+
+        expect(booking).to be_valid
+      end
+    end
+
+    context 'when hotel.min_stay_nights is the default (1)' do
+      let(:hotel) { create(:hotel) }
+      let(:room)  { create(:room, hotel: hotel) }
+
+      it 'is valid for a 1-night stay' do
+        booking = build(:booking,
+                        hotel:      hotel,
+                        room:       room,
+                        guest:      guest,
+                        check_in:   Date.today + 5,
+                        check_out:  Date.today + 6)
+
+        expect(booking).to be_valid
+      end
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Validator: maximum_guests
+  # ---------------------------------------------------------------------------
+  describe 'maximum_guests' do
+    let(:hotel) { create(:hotel) }
+    let(:guest) { create(:guest) }
+
+    context 'when guests_count exceeds room capacity' do
+      let(:room) { create(:room, hotel: hotel, capacity: 2) }
+
+      it 'is invalid and adds an error on :guests_count' do
+        booking = build(:booking,
+                        hotel:        hotel,
+                        room:         room,
+                        guest:        guest,
+                        guests_count: 3)
+
+        expect(booking).not_to be_valid
+        expect(booking.errors[:guests_count]).to include('exceeds room capacity of 2')
+      end
+    end
+
+    context 'when guests_count equals room capacity' do
+      let(:room) { create(:room, hotel: hotel, capacity: 2) }
+
+      it 'is valid' do
+        booking = build(:booking,
+                        hotel:        hotel,
+                        room:         room,
+                        guest:        guest,
+                        guests_count: 2)
+
+        expect(booking).to be_valid
+      end
+    end
+
+    context 'when guests_count is below room capacity' do
+      let(:room) { create(:room, hotel: hotel, capacity: 2) }
+
+      it 'is valid' do
+        booking = build(:booking,
+                        hotel:        hotel,
+                        room:         room,
+                        guest:        guest,
+                        guests_count: 1)
+
+        expect(booking).to be_valid
+      end
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Callback: before_create :flag_deposit_required
+  # ---------------------------------------------------------------------------
+  # The threshold is stays strictly greater than 7 nights (> 7).
+  # flag_deposit_required fires before_create, so create is used throughout.
+  # ---------------------------------------------------------------------------
+  describe 'before_create :flag_deposit_required' do
+    let(:hotel) { create(:hotel) }
+    let(:room)  { create(:room, hotel: hotel) }
+    let(:guest) { create(:guest) }
+
+    context 'when the stay is 8 nights (above the 7-night threshold)' do
+      it 'sets deposit_required to true' do
+        booking = create(:booking,
+                         hotel:      hotel,
+                         room:       room,
+                         guest:      guest,
+                         check_in:   Date.today + 1,
+                         check_out:  Date.today + 9)
+
+        expect(booking.deposit_required).to be true
+      end
+    end
+
+    context 'when the stay is exactly 7 nights (at the threshold, not above it)' do
+      it 'sets deposit_required to false' do
+        booking = create(:booking,
+                         hotel:      hotel,
+                         room:       room,
+                         guest:      guest,
+                         check_in:   Date.today + 1,
+                         check_out:  Date.today + 8)
+
+        expect(booking.deposit_required).to be false
+      end
+    end
+
+    context 'when the stay is 1 night (well below the threshold)' do
+      it 'sets deposit_required to false' do
+        booking = create(:booking,
+                         hotel:      hotel,
+                         room:       room,
+                         guest:      guest,
+                         check_in:   Date.today + 1,
+                         check_out:  Date.today + 2)
+
+        expect(booking.deposit_required).to be false
+      end
+    end
+  end
 end
